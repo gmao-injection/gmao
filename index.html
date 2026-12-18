@@ -221,6 +221,10 @@ fieldset,details.fs{border:0;padding:0;margin:20px 0 0}
 legend,details.fs summary{font:700 17px/1.2 'IBM Plex Sans',sans-serif;padding:0;margin-bottom:12px}
 details.fs summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px}
 details.fs summary span{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--mut)}
+details.fs>summary::-webkit-details-marker{display:none}
+details.fs>summary::before{content:'';flex:none;width:8px;height:8px;margin:0 6px 0 2px;border-right:2.5px solid var(--pri);border-bottom:2.5px solid var(--pri);transform:rotate(-45deg);transition:transform .15s}
+details.fs[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){details.fs>summary::before{transition:none}}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
 .g2 .full{grid-column:1/-1}
 label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}

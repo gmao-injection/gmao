@@ -1,6 +1,6 @@
 // GMAO : garde une copie du programme pour démarrer sans réseau.
 // Toujours la dernière version quand il y a du réseau ; la copie sert seulement hors ligne.
-const C = 'gmao-v1';
+const C = 'gmao-v2';
 const CORE = ['./', 'index.html', 'fb.js', 'xlsx.full.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
