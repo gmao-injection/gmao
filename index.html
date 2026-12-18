@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GMAO atelier</title>
+<meta name="description" content="GMAO de l'atelier d'injection : machines, interventions, préventif.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151d24" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GMAO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an everyday workshop tool, calm and fast, used at a desk or standing at a machine
+   IDEA the control room of the workshop: every press at a glance, then the list of what to do
+   PICTURE the press board, one tile per press coloured by its oil state (vidange, analyse, à jour)
+   COLOUR cool grey ground #eef1f4, white panels, teal #0f766e for actions, red for late or stopped, amber for analyses
+   TYPE IBM Plex Sans for everything + IBM Plex Mono for hours, dates and codes
+   LAYOUT laptop: white top bar with search, status chips, press board, task table, three panels; phone: bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0e1419);--ink:light-dark(#16202a,#e4e9ee);--mut:light-dark(#586472,#9aa6b2);--line:light-dark(#e1e6eb,#26313b);--soft:light-dark(#f5f7f9,#1a232b);--card:light-dark(#fff,#151d24);--hdr:light-dark(#fff,#151d24);--nav:light-dark(#3b4652,#b5c0ca);--pri:light-dark(#0f766e,#2bb3a3);--onpri:light-dark(#fff,#04201d);--pribg:light-dark(#e3f1ef,#123330);--prid:light-dark(#0b5a54,#8fe3d6);--lime:#e3f1ef;--bad:light-dark(#b42318,#ff8a7a);--badbg:light-dark(#fee4e2,#3a1714);--badbg2:light-dark(#fef3f2,#2a1412);--badln:light-dark(#fda29b,#7a2a22);--coral:light-dark(#d92d20,#e5484d);--ok:light-dark(#067647,#5fd3a2);--okbg:light-dark(#dcfae6,#0f2a1f);--okbg2:light-dark(#f6fef9,#0e2219);--okln:light-dark(#abefc6,#1f5a3e);--warn:light-dark(#93370d,#f5b654);--warnbg:light-dark(#fef0c7,#2e220b);--wbg2:light-dark(#fffaeb,#2a210c);--wln:light-dark(#fec84b,#6b4e12);--amb:light-dark(#dc6803,#f5a524);--mono:'IBM Plex Mono',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}
+a{color:var(--pri)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{background:var(--hdr);color:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:8px max(2vw,16px);position:sticky;top:0;z-index:10}
+.brand{font:700 18px/1 'IBM Plex Sans',sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.brand::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--pri)}
+.brand span{font-weight:700}
+nav{display:flex;gap:2px;overflow-x:auto;flex:0 1 auto;min-width:0;scrollbar-width:none}
+nav a{color:var(--nav);text-decoration:none;padding:9px 12px;border-radius:7px;white-space:nowrap;font-weight:500;font-size:14px}
+nav a:hover{background:var(--soft)}
+nav a.on{background:var(--pribg);color:var(--prid);font-weight:600}
+nav .ns{display:none}
+.top .tnew{background:var(--pri);color:var(--onpri);border-color:transparent}
+.top .tme,.top .tcst{background:var(--card);color:var(--ink)}
+.gsearch{flex:1 1 180px;min-width:0;max-width:420px;display:flex}
+.top .tools{margin-left:auto}
+.gsearch input{min-height:40px;font-size:14px;background:var(--soft)}
+@media(max-width:1240px){.gsearch{display:none}}
+@media(max-width:1000px){.top .tools .tl{display:none}}
+.mel{max-width:12em;overflow:hidden;text-overflow:ellipsis}.mei{display:none}
+@media(max-width:1440px){.mel{display:none}.mei{display:inline}}
+@media(max-width:520px){.top{flex-wrap:nowrap}.top .tools .btn{padding:0 11px}.top .tools .tl{display:none}.brand{font-size:17px}}
+.hset label{margin-top:10px}.hset legend{margin-bottom:2px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:16px}
+.who .btn{min-height:52px;font-size:16px}
+.urg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.urg label{flex-direction:row;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:52px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:10px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;background:var(--card)}
+.urg label{position:relative}.urg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;pointer-events:none}
+.urg label:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.urg label:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,var(--bg))}
+.urg label.a:has(input:checked){border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.mres{display:grid;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+.mres button{all:unset;cursor:pointer;display:block;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.mres button:hover,.mres button:focus-visible{border-color:var(--pri)}
+.mres b{display:block;font-weight:600}.mres span{font-size:13px;color:var(--mut)}
+.msel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--soft);margin-top:6px}
+.cbox .li b{white-space:normal}
+.cbox .li .v{font:700 20px/1.2 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums}
+ul.log{list-style:none;margin:0;padding:0;font-size:14px}
+ul.log li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:4px 12px;flex-wrap:wrap}
+ul.log li span{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cptt td{vertical-align:middle}.cptt input{max-width:160px}
+.grp.warn h3{color:var(--warn)}
+.tools{display:flex;align-items:center;gap:6px}
+nav a{flex:none}
+@media(max-width:700px){.top .tools{margin-left:auto}.top nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--hdr);border-top:1px solid var(--line);padding:4px 4px calc(8px + env(safe-area-inset-bottom));overflow:visible}nav a{text-align:center;padding:12px 2px;font-size:12px;border-radius:8px}nav a.on{background:transparent;color:var(--pri);font-weight:700}nav .nl{display:none}nav .ns{display:inline}main{padding-bottom:110px}#toast{bottom:calc(78px + env(safe-area-inset-bottom))}}
+.banner{background:var(--warnbg);color:var(--warn);padding:9px max(3vw,16px);font-size:14px;font-weight:500}
+main{max-width:1360px;margin:0 auto;padding:20px max(2vw,16px) 80px}
+h1{font:700 clamp(24px,2.6vw,32px)/1.15 'IBM Plex Sans',sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font:700 16px/1.3 'IBM Plex Sans',sans-serif;margin:0 0 10px}
+p{margin:4px 0 0}
+.mut{color:var(--mut)}
+.sm{font-size:13px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--mut)}
+.btn.primary{background:var(--pri);color:var(--onpri);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.btn.ok:hover{background:var(--okbg)}
+.btn.danger{color:var(--bad);border-color:transparent;background:transparent}
+.btn.danger:hover{background:var(--badbg)}
+.btn.dangerf{background:var(--coral);color:#fff;border-color:transparent}
+.btn.s{min-height:38px;padding:0 12px;font-size:14px}
+.btn.icon{padding:0;width:44px}
+.btn.icon.s{width:38px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+input,select,textarea{font-size:16px;color:var(--ink);background:var(--card);border:1px solid color-mix(in srgb,var(--mut) 45%,transparent);border-radius:9px;padding:9px 11px;min-height:44px;width:100%;line-height:1.3}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap;background:var(--soft);color:var(--mut)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));border-top:3px solid var(--ink);margin:18px 0 26px}
+.kpi{padding:12px 16px 2px 0}
+.kpi b{display:block;font:700 clamp(32px,4vw,46px)/1.05 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi.bad b{color:var(--bad)}
+.dash{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:920px){.dash{grid-template-columns:minmax(0,1fr)}}
+.grp{margin:0 0 20px}
+.grp h3{font:600 14px/1 'IBM Plex Sans',sans-serif;margin:0 0 8px;display:flex;gap:8px;align-items:center;color:var(--mut)}
+.grp.bad h3{color:var(--bad)}
+.dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--card)}
+.task:hover{border-color:color-mix(in srgb,var(--mut) 50%,transparent)}
+.tmain{all:unset;cursor:pointer;display:block;min-width:0}
+.tmain:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent)}
+.tmain b,.tmain span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmain b{font-weight:600}
+.tmain span{font-size:14px;color:var(--mut)}
+.due{font-size:14px;white-space:nowrap;text-align:right;color:var(--mut)}
+.task.late .due{color:var(--bad);font-weight:600}
+@media(max-width:560px){.tmain b{white-space:normal}.task{grid-template-columns:minmax(0,1fr) auto}.task .due{grid-row:2;text-align:left}.task .btn{grid-row:1/3;grid-column:2}}
+.more{display:inline-block;margin:2px 0 0;font-weight:600;font-size:14px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut)}
+.side>section{margin-bottom:28px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:14px 16px 12px;background:var(--card)}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;padding-top:6px}
+.bcol{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;text-align:center}
+.bcol em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;line-height:1.4}
+.bcol i{display:block}
+.bcol i.c{background:var(--coral);border-radius:3px 3px 0 0}
+.bcol i.p{background:var(--pri)}
+.bcol i.c+i.p{border-radius:0}
+.bcol i.p:first-of-type{border-radius:3px 3px 0 0}
+.bcol span{font-size:13px;color:var(--mut);border-top:1px solid var(--ink);padding-top:3px;text-transform:uppercase}
+.sw.p{background:var(--pri)}.sw.c{background:var(--coral)}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li>div{min-width:0}
+.li b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .mut{font-size:14px}
+.li a{text-decoration:none;color:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}
+.bar input[type=search]{flex:1 1 240px;width:auto}
+.bar select{width:auto;flex:0 1 220px}
+.chips{display:inline-flex;gap:2px;background:var(--soft);padding:4px;border-radius:12px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:0;background:transparent;cursor:pointer;padding:0 14px;min-height:38px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut)}
+.chip.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.chip i{font-style:normal;font-weight:500;margin-left:5px;font-variant-numeric:tabular-nums}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin:0 0 10px;border-radius:12px;background:var(--okbg)}
+.bulk b{margin-right:6px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);background:var(--soft);padding:10px;white-space:nowrap;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+td b{font-weight:600}
+tr.rl{cursor:pointer}
+tr.rl:hover td{background:var(--soft)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--mono);font-size:13px}
+.d{white-space:nowrap;font-family:var(--mono);font-size:13px}
+td.cb{width:44px}
+td.cb input,th input{width:20px;height:20px;min-height:0;margin:0;vertical-align:middle;accent-color:var(--pri)}
+.late-t{color:var(--bad);font-weight:600}
+.warn-t{color:var(--warn);font-weight:600}
+.note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warnbg);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.note p{margin:0;flex:1 1 300px;font-size:14px;line-height:1.5}
+.dbody>.note{margin-top:16px}
+.sclist{list-style:none;margin:12px 0 4px;padding:0;max-height:300px;overflow:auto;display:grid;gap:6px}
+.sclist .chk{align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:400}
+.sclist .chk input{margin-top:3px}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:8px 4px;border-top:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:14px;border:0;padding:3px 8px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.stack td:empty{display:none}.stack td.cb{width:auto}}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mcard{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:var(--card)}
+.mcard:hover{border-color:var(--mut)}
+.mcard .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mcard b{font:600 17px/1.3 'IBM Plex Sans',sans-serif}
+.mcard .r3{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:14px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.code{font-weight:500;font-size:13px;color:var(--mut);font-family:var(--mono)}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.pager{display:flex;align-items:center;gap:4px}
+.pager span{font-size:14px;color:var(--mut);padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mhead{display:flex;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 0}
+.mhead .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px 22px;margin:18px 0 26px;padding:14px 0;border-block:1px solid var(--line)}
+.facts div{min-width:0}
+.facts dt{font-size:13px;color:var(--mut)}
+.facts dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:920px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols section{margin-bottom:26px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sh h2{margin:0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.figs div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.figs b{display:block;font:700 26px/1.1 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mut)}
+.memo{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere}
+.sec{padding:22px 0;border-bottom:1px solid var(--line)}
+.sec>p{max-width:75ch}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+#drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:#0b13118c}
+#drawer[hidden],#modal[hidden]{display:none}
+.dpanel{width:min(760px,100%);height:100%;background:var(--card);display:flex;flex-direction:column;box-shadow:-10px 0 40px #0004;animation:slide .18s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.dpanel{animation:none}}
+.dhead{padding:16px 20px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.dhead .dt{flex:1}
+.dhead h2{font-size:23px;margin:2px 0 2px;overflow-wrap:anywhere}
+.dbody{flex:1;overflow-y:auto;padding:4px 20px 30px}
+.dfoot{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft)}
+.sp{flex:1}
+fieldset,details.fs{border:0;padding:0;margin:20px 0 0}
+legend,details.fs summary{font:700 17px/1.2 'IBM Plex Sans',sans-serif;padding:0;margin-bottom:12px}
+details.fs summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px}
+details.fs summary span{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.g2 .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}
+label.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);min-height:44px;font-size:15px;cursor:pointer}
+label.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--pri)}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.dhead,.dbody,.dfoot{padding-left:16px;padding-right:16px}}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.gi{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+
+.seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);cursor:pointer;padding:0 12px;min-height:38px;min-width:44px;font-size:13px;font-weight:700;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on[data-r=OK]{background:var(--okbg);color:var(--ok)}
+.seg button.on[data-r=NOK]{background:var(--coral);color:#fff}
+.seg button.on[data-r=NA]{background:var(--soft);color:var(--ink)}
+.gadd{display:flex;gap:8px;margin:10px 0 16px}
+.gh{font-family:'IBM Plex Sans','IBM Plex Sans',system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--pri);padding:18px 0 6px;border-bottom:2px solid color-mix(in srgb,var(--pri) 25%,transparent)}
+#gl>.gh:first-child,.gprev>.gh:first-child{padding-top:6px}
+.gg{font-weight:700;font-size:15px;padding:12px 0 2px}
+.gi.sub,.gpi.sub{padding-left:20px}
+.gi .gt{font-size:15px;overflow-wrap:anywhere}
+label.cb{flex-direction:row;align-items:center;gap:7px;min-height:42px;padding:0 12px 0 10px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;user-select:none;white-space:nowrap;background:var(--card)}
+label.cb input{width:20px;height:20px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--ok)}
+label.cb.bad input{accent-color:var(--bad)}
+label.cb.ok.on{background:var(--okbg);color:var(--ok);border-color:transparent}
+label.cb.bad.on{background:var(--badbg);color:var(--bad);border-color:transparent}
+.gi.nok .gt{color:var(--bad);font-weight:600}
+.gi .gact{grid-column:1/-1;color:var(--bad);font-weight:600;font-size:13px;padding:2px 0 4px}
+.gi.gv{grid-template-columns:minmax(0,1fr) minmax(120px,220px) auto}
+.gprev{margin-top:12px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 12px 8px}
+.gpi{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ghelp{margin:8px 0 0;line-height:1.5}
+@media(max-width:560px){.gi{grid-template-columns:auto auto minmax(0,1fr)}.gi .gt{grid-column:1/-1}.gi.gv{grid-template-columns:minmax(0,1fr) auto}.gi.gv .gval{grid-column:1}}
+.gnone{color:var(--mut);font-size:14px;padding:8px 0}
+#modal{position:fixed;inset:0;z-index:30;background:#0b131199;display:grid;place-items:center;padding:16px}
+.mbox{background:var(--card);border-radius:16px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px #0005}
+.mbox .g2{margin-top:14px}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.mbox.pick{max-width:780px;display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
+.pick .plist{overflow:auto;flex:1 1 auto;min-height:0;margin:10px -22px 0;padding:4px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+label.pkall{flex-direction:row;align-items:center;gap:12px;margin-top:14px;min-height:40px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;padding:0 8px}
+label.pk{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:400;cursor:pointer}
+label.pk:last-child{border-bottom:0}
+label.pk:hover{background:var(--soft)}
+label.pk:has(input:checked){background:var(--pribg)}
+.pkm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pkm b{font-size:15px}
+.pkr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pk input,.pkall input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--pri)}
+.pick .mact{margin-top:14px}
+@media(max-width:560px){label.pk{grid-template-columns:auto 1fr}.pkr{grid-column:2;flex-direction:row;align-items:center;gap:8px}#modal:has(.pick){padding:8px;place-items:stretch}.mbox.pick{max-height:none;padding:18px}.pick .plist{margin:10px -18px 0;padding:4px 18px}.pick .mact .btn{flex:1}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:min(92vw,560px);text-align:center}
+#toast.on{opacity:1}
+kbd{font:600 12px 'IBM Plex Sans',sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut)}
+.hint{margin-top:28px;font-size:13px;color:var(--mut)}
+.impbox{margin-top:12px;padding:14px;border-radius:12px;background:var(--soft)}
+.impbox ul{margin:8px 0;padding-left:20px;font-size:14px}
+.impf{padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.impf:last-of-type{border-bottom:0}
+ol.steps{margin:18px 0 4px;padding-left:22px;line-height:1.7}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;margin-top:16px;padding:30px 16px;border:2px dashed color-mix(in srgb,var(--mut) 45%,transparent);border-radius:14px;cursor:pointer;color:var(--ink);font-size:16px;font-weight:600;max-width:640px;background:var(--soft)}
+.drop span{font-size:14px;color:var(--mut);font-weight:400}
+.drop:hover,.drop.over{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,var(--bg))}
+.drop:focus-within{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.chd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 16px}
+.chd p{margin:2px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stc{border:1px solid transparent;cursor:pointer;min-height:36px;padding:0 12px;border-radius:7px;font-size:14px;font-weight:600;background:var(--card);color:var(--nav);border-color:var(--line)}
+.stc.bad{background:var(--badbg);color:var(--bad);border-color:transparent}.stc.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}.stc.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.stc:hover{filter:brightness(.97)}
+.pb,.tp{margin-bottom:16px}
+.pb .sh,.tp .sh{flex-wrap:wrap}
+.pb .leg{margin:0;flex-wrap:wrap}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 6px;padding:7px 10px 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--mut);text-decoration:none}
+.pt .pn{font:600 20px/1.25 var(--mono);color:var(--ink)}
+.pt i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.03em;text-align:right}
+.pt .ph{grid-column:1/-1;font:500 13px/1.3 var(--mono)}
+.pt.v{background:var(--badbg2);border-color:var(--badln);color:var(--bad)}
+.pt.a{background:var(--wbg2);border-color:var(--wln);color:var(--warn)}
+.pt.o{background:var(--okbg2);border-color:var(--okln);color:var(--ok)}
+.pt:hover{border-color:currentColor}
+.tp{padding:0;overflow:hidden}.tp>.sh{padding:12px 16px;margin:0;border-bottom:1px solid var(--line)}
+.ttab td{border-top:1px solid var(--line)}.ttab tbody tr:first-child td{border-top:0}
+.ttab .tti b{font-weight:600}.ttab .tti .code{white-space:nowrap}
+.ttab td.ta{text-align:right;width:1%}
+.st{display:inline-block;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--nav)}
+.st.bad{background:var(--badbg);color:var(--bad)}.st.warn{background:var(--warnbg);color:var(--warn)}
+.tp .more{margin:10px 16px 12px}
+.tp .empty{margin:14px 16px;border:0}
+.c3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.c3 .panel h2{margin-bottom:6px}
+@media(max-width:640px){.ptiles{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.pt{display:block;text-align:center;padding:8px 0}.pt i,.pt .ph{display:none}.pt .pn{font-size:14px;color:inherit}
+ .ttab thead{display:none}.ttab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:10px 14px;border-top:1px solid var(--line)}.ttab tbody tr:first-child{border-top:0}.ttab td{border:0;padding:0;grid-column:1}.ttab td.tdue,.ttab td.tt{display:none}.ttab td.tm{font-size:13px;color:var(--mut)}.ttab td.ta{grid-column:2;grid-row:1/4;align-self:center}.ttab .tti .code{display:none}
+ .chd h1{font-size:22px}}
+#login{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+.lbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 24px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}
+.lbox h1{font-size:24px;margin:8px 0 0}
+.lbox p{margin:0}
+.lbox input{font-size:16px}
+.lbox .btn{min-height:48px;font-size:16px;justify-content:center}
+.lerr{background:var(--badbg);color:var(--bad);padding:9px 12px;border-radius:8px;font-size:14px}
+.lerr.ok{background:var(--okbg);color:var(--ok)}
+.lnk{background:none;border:0;color:var(--pri);font-weight:600;cursor:pointer;padding:10px;align-self:center;font-size:15px}
+.offl{background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+@media(max-width:520px){.offl{font-size:11px;padding:2px 6px}.top:has(.offl:not([hidden])) .brand span{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#accueil">GMAO <span>atelier</span></a>
+  <span id="offl" class="offl" hidden>Hors ligne</span>
+  <nav aria-label="Navigation principale">
+    <a href="#accueil" data-v="accueil">À traiter</a>
+    <a href="#machines" data-v="machines">Machines</a>
+    <a href="#interventions" data-v="interventions"><span class="nl">Interventions</span><span class="ns">Interv.</span></a>
+    <a href="#preventif" data-v="preventif">Préventif</a>
+    <a href="#reglages" data-v="reglages">Réglages</a>
+  </nav>
+  <label class="gsearch"><span class="vh">Rechercher une machine ou un n° d'intervention</span><input type="search" id="gq" placeholder="Rechercher une machine, un n° d'intervention…" autocomplete="off"></label>
+  <div class="tools">
+    <button class="btn tme" id="me" data-act="who" title="Technicien qui utilise cet appareil : toucher pour changer"></button>
+    <button class="btn tcst" data-act="cst" title="Noter un constat (touche C)" aria-label="Constat"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="tl">Constat</span></button>
+    <button class="btn tnew" data-act="newI" title="Nouvelle intervention (touche N)" aria-label="Nouvelle intervention"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tl">Intervention</span></button>
+      </div>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="view"><p class="mut">Chargement…</p></main>
+<div id="drawer" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="login" hidden><form class="lbox" id="lform" novalidate>
+  <div class="brand">GMAO <span>atelier</span></div>
+  <h1>Connexion</h1>
+  <p class="mut">Entrez votre adresse e-mail et votre mot de passe GMAO.</p>
+  <label>Adresse e-mail<input type="email" id="l_m" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+  <label>Mot de passe<input type="password" id="l_p" autocomplete="current-password"></label>
+  <p id="l_err" class="lerr" role="alert" hidden></p>
+  <button class="btn primary" type="submit" id="l_go">Se connecter</button>
+  <button class="lnk" type="button" id="l_fg">Mot de passe oublié ?</button>
+</form></div>
+<script>window.GMAO_FIREBASE={"apiKey": "AIzaSyCMPdPleR9erZvfeTM1NRnhhDouO_eVQu4", "authDomain": "gmao-atelier-injection.firebaseapp.com", "projectId": "gmao-atelier-injection", "storageBucket": "gmao-atelier-injection.firebasestorage.app", "messagingSenderId": "808428971222", "appId": "1:808428971222:web:aef7d8d58a8456e3dbd577"};</script>
+<script src="fb.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y||1970,(m||1)-1,d||1)};
+const fr=s=>s&&s.length>=10?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const addP=(s,n,u)=>{const d=pd(s);if(u==='j')d.setDate(d.getDate()+n);else if(u==='s')d.setDate(d.getDate()+7*n);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+(u==='a'?12*n:n));d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return iso(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const pl=n=>n>1?'s':'';
+const fmtH=h=>(Math.round(h*10)/10).toLocaleString('fr-FR')+' h';
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const DEF={techniciens:[],types:['PREVENTIF','PANNE MECANIQUE','PANNE HYDRAULIQUE','PANNE ELECTRIQUE','PANNE PNEUMATIQUE','REGLAGE','AMELIORATION'],causes:['Usure','Casse','Défaut de lubrification','Encrassement','Mauvais réglage','Erreur de manipulation','Défaut électrique','Cause inconnue'],ateliers:['INTERNE'],familles:[]};
+const CRIT=['Faible','Moyenne','Haute','Critique'];
+const GAR=['Non garantie','Sous garantie','Contrat de maintenance'];
+const STATM=['En service','En panne','Réformée'];
+const UN={j:'jours',s:'semaines',m:'mois',a:'ans'};
+const per=(n,u)=>(u==='s'?'Toutes les ':'Tous les ')+(n>1?n+' ':'')+(UN[u]||'mois');
+const IC={x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',l:'<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',r:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',ll:'<svg class="i" viewBox="0 0 24 24"><path d="M17 6l-6 6 6 6M7 6v12"/></svg>',rr:'<svg class="i" viewBox="0 0 24 24"><path d="M7 6l6 6-6 6M17 6v12"/></svg>',ok:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',user:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',eye:'<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'};
+
+const S={m:{},i:{},p:{},g:{},cfg:{...DEF},loaded:false};
+let db=null,dl=null,ro=false,route='accueil',arg=null,cur=null,dirty=false,lastNum=0,modalFin=null,IMP=null,histAll=false;
+const FI={etat:'ouvertes',q:'',type:'',tech:'',m:'',lim:200},FM={q:'',fam:'',at:'',hs:false},FP={q:'',fam:'',fr:'',etat:'toutes',lim:200},sel=new Set(),selP=new Set();
+
+const isOpen=x=>x.etat==='ouvert'||x.etat==='encours';
+const isSouche=x=>x.etat==='souche';
+/* liste de contrôle : {t, k:'h' titre de partie | 'g' groupe | 'v' valeur à saisir | (rien) point à cocher, s:1 sous-point, r:'OK'|'NOK', a: ce qui a été fait, v: valeur} */
+const gi=g=>typeof g==='string'?{t:g}:(g||{t:''});
+const isChk=g=>!g.k||g.k==='c';
+const tmpl=L=>(L||[]).map(gi).filter(g=>g.t).map(({t,k,s})=>Object.assign({t},k&&k!=='c'?{k}:{},s?{s:1}:{}));
+const pItems=p=>p&&p.gammeId&&S.g[p.gammeId]?tmpl(S.g[p.gammeId].items):tmpl(p&&p.gamme);
+const nPts=L=>(L||[]).map(gi).filter(g=>isChk(g)||g.k==='v').length;
+const gTxt=L=>tmpl(L).map(g=>g.k==='h'?'# '+g.t:(g.s?'- ':'')+g.t+(g.k==='v'?' ...':'')).join('\n');
+function gParse(txt){const out=[];String(txt||'').split('\n').forEach(l=>{let s=l.trim();if(!s)return;if(/^#/.test(s)){s=s.replace(/^#+\s*/,'');if(s)out.push({t:s,k:'h'});return}
+  let sub=0;if(/^[-–•*]\s*/.test(s)){sub=1;s=s.replace(/^[-–•*]\s*/,'')}
+  let v=0;if(/(\.{3,}|…)\s*$/.test(s)){v=1;s=s.replace(/\s*(\.{3,}|…)\s*$/,'')}
+  s=s.replace(/\s*:\s*$/,'').trim();if(!s)return;const it={t:s};if(v)it.k='v';if(sub)it.s=1;out.push(it)});
+  const pts=out.filter(g=>g.k!=='h');if(pts.length&&pts.every(g=>g.s))out.forEach(g=>delete g.s);
+  out.forEach((g,i)=>{if(!g.s&&!g.k&&out[i+1]&&out[i+1].s)g.k='g'});return out}
+const gStats=L=>{const c=L.filter(g=>isChk(g)||g.k==='v'),nok=L.filter(g=>isChk(g)&&g.r==='NOK');return{n:c.length,d:c.filter(g=>g.k==='v'?String(g.v||'').trim():g.r).length,nok:nok.length,noAct:nok.filter(g=>!String(g.a||'').trim()).length}};
+function gExport(L){let grp='';return(L||[]).map(gi).map(g=>{if(g.k==='h'){grp='';return'['+g.t+']'}if(g.k==='g'){grp=g.t;return null}if(!g.s)grp='';const lb=(g.s&&grp?grp+' › ':'')+g.t;return lb+' : '+(g.k==='v'?(g.v||'—'):g.r==='OK'?'OK':g.r==='NOK'?'PAS BON'+(g.a?' → '+g.a:''):g.r==='NA'?'N/A':'—')}).filter(Boolean).join(' | ')}
+const fDays=k=>k==='cpt'?1e6:(parseInt(k)||1)*({j:1,s:7,m:30.4,a:365}[String(k).slice(-1)]||30.4);
+const fkey=p=>p.cpt?'cpt':(+p.freq||1)+(p.unite||'m');
+const fw=t=>{t=norm(t);const f=FREQ.find(([re])=>re.test(t));return(f?f[0].source:'')+(/vidange/.test(t)?'|v':'')};
+const due=x=>x.echeance||x.dateCreation||'';
+const isLate=x=>isOpen(x)&&!!due(x)&&due(x)<today();
+const isPrev=x=>/^PREVENTIF/i.test(x.type||'');
+const mach=id=>S.m[id]||{code:'?',libelle:'Machine supprimée'};
+const byDue=(a,b)=>due(a).localeCompare(due(b));
+const byDone=(a,b)=>(b.dateInterv||b.dateCreation||'').localeCompare(a.dateInterv||a.dateCreation||'');
+const msorted=()=>Object.values(S.m).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'fr',{numeric:true}));
+const uniq=a=>[...new Set(a.filter(Boolean))];
+const techs=()=>uniq([...(S.cfg.techniciens||[]),...Object.values(S.i).map(x=>x.tech),...Object.values(S.p).map(p=>p.tech)]).sort();
+const types=()=>uniq([...(S.cfg.types||[]),'CONSTAT',...Object.values(S.i).map(x=>x.type)]);
+const openFor=pid=>Object.values(S.i).find(x=>x.planId===pid&&isOpen(x));
+const maxNum=()=>Object.values(S.i).reduce((m,x)=>Math.max(m,+x.numero||0),0);
+const nextNum=()=>(lastNum=Math.max(lastNum,maxNum())+1);
+const rel=s=>{if(!s)return'';const d=days(today(),s),a=Math.abs(d),t=a<14?a+' j':a<60?Math.round(a/7)+' sem.':a<730?Math.round(a/30.4)+' mois':Math.floor(a/365)+' ans';return d<0?'en retard de '+t:d===0?"aujourd'hui":d===1?'demain':'dans '+t};
+const opts=(arr,v,blank)=>{const a=v&&!arr.includes(v)?[v,...arr]:arr;return(blank!=null?`<option value="">${esc(blank)}</option>`:'')+a.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(o)}</option>`).join('')};
+const numL=x=>x.numero?'n° '+x.numero:'';
+const etatPill=x=>isCst(x)&&isOpen(x)&&!isLate(x)?'<span class="pill warn">Constat</span>':x.etat==='cloture'?'<span class="pill ok">Fermée</span>':x.etat==='annule'?'<span class="pill">Annulée</span>':x.etat==='souche'?'<span class="pill">Souche PMI</span>':isLate(x)?'<span class="pill bad">En retard</span>':'<span class="pill">Ouverte</span>';
+const openByMachine=()=>{const o={};Object.values(S.i).forEach(x=>{if(isOpen(x))(o[x.machineId]=o[x.machineId]||[]).push(x)});return o};
+const mStop=(m,ob)=>m.statut==='En panne'||(ob[m.id]||[]).some(x=>x.arret);
+const mPill=(m,ob)=>(ob[m.id]||[]).some(x=>x.arret)?'<span class="pill bad">À l\'arrêt</span>':m.statut==='En panne'?'<span class="pill bad">En panne</span>':m.statut==='Arrêtée'?'<span class="pill warn">Arrêtée</span>':m.statut==='Réformée'?'<span class="pill">Réformée</span>':'<span class="pill ok">En service</span>';
+/* parc actif : les machines réformées gardent leur historique mais sortent des listes */
+const REF='Réformée',live=m=>!!m&&m.statut!==REF&&m.statut!=='Arrêtée',mlist=()=>msorted().filter(live);
+const nowS=()=>{const d=new Date();return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const frT=s=>s?fr(String(s).slice(0,10))+(String(s).length>10?' à '+String(s).slice(11,16):''):'';
+const fN=n=>Math.round(+n||0).toLocaleString('fr-FR');
+const numv=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(/[\s  h]/gi,'').replace(',','.'));return isNaN(n)?null:n};
+const isCst=x=>x.type==='CONSTAT';
+/* compteur d'heures, analyse d'huile et vidange */
+const HDEF={net:{nom:'NETSTAL et BMB',ana:8000,vid:12000,rep:0},hai:{nom:'HAITIAN',ana:15000,vid:0,rep:15000}};
+const hcfg=()=>{const c=S.cfg.huile||{};return{net:{...HDEF.net,...(c.net||{})},hai:{...HDEF.hai,...(c.hai||{})}}};
+const hgrp=m=>{if(!m||!/\bpresse\b/i.test((m.libelle||'')+' '+(m.famille||'')))return'';const t=norm((m.marque||'')+' '+m.libelle);return/haitian/.test(t)?'hai':/netstal|bmb/.test(t)?'net':''};
+const isPress=m=>!!m&&(!!hgrp(m)||/\bpresse\b/i.test((m.famille||'')+' '+(m.libelle||'')));
+function oil(m){const g=hgrp(m);if(!g)return null;const c=hcfg()[g],h=numv(m.compteur),vh=numv(m.vidH),o={g,c,h,vh,known:vh!=null&&h!=null};if(!o.known)return o;
+  o.since=h-vh;const ah=numv(m.anaH),done=ah!=null&&ah>=vh;o.anaDone=done?(m.anaR||'OK'):'';o.vidNow=done&&m.anaR==='NOK';
+  o.vidAt=o.vidNow?ah:(+c.vid?vh+(+c.vid):null);o.anaAt=!done?vh+(+c.ana||0):(!o.vidNow&&+c.rep?ah+(+c.rep):null);
+  if(!(+c.ana))o.anaAt=null;if(o.anaAt!=null&&o.vidAt!=null&&o.anaAt>=o.vidAt)o.anaAt=null;return o}
+function rate(m){const R=(m.rel||[]).filter(r=>r&&r[0]&&numv(r[1])!=null).slice().sort((a,b)=>a[0].localeCompare(b[0]));let a=R[0],b=R[R.length-1];
+  if(!(a&&b&&days(a[0],b[0])>=20)&&m.vidD&&m.releve&&numv(m.vidH)!=null&&numv(m.compteur)!=null){a=[m.vidD,numv(m.vidH)];b=[m.releve,numv(m.compteur)]}
+  if(!a||!b)return 0;const d=days(a[0],b[0]),dh=numv(b[1])-numv(a[1]);return d>=20&&dh>0?Math.min(24,dh/d):0}
+const hNow=m=>{const h=numv(m.compteur),r=rate(m);return h==null?null:h+(r&&m.releve?r*Math.max(0,days(m.releve,today())):0)};
+const eta=(m,T)=>{const r=rate(m),h=numv(m.compteur);if(!r||h==null||!m.releve)return'';return addP(m.releve,Math.max(0,Math.round((T-h)/r)),'j')};
+const addRel=(rel,d,h)=>{const L=(rel||[]).filter(r=>r&&r[0]!==d);L.push([d,h]);return L.sort((a,b)=>a[0].localeCompare(b[0])).slice(-24)};
+function cptInfo(p){const m=S.m[p.machineId],o=m&&oil(m);if(!o)return{st:'lancer',bad:1};if(!o.known)return{st:'lancer',o,m};
+  const hE=hNow(m);if(p.cpt==='ana'&&o.vidAt!=null&&hE>=o.vidAt)return{st:'ok',o,m,none:1,vid:1};
+  const T=p.cpt==='ana'?o.anaAt:o.vidAt;if(T==null)return{st:'ok',o,m,none:1};return{st:hE>=T?'due':'ok',t:T,left:T-hE,o,m,eta:eta(m,T)}}
+const pfreq=p=>p.cpt?"Au compteur d'heures":per(+p.freq||1,p.unite);
+const cptRule=p=>{const m=S.m[p.machineId],g=hgrp(m);if(!g)return'Presse NETSTAL, BMB ou HAITIAN uniquement';const c=hcfg()[g];return p.cpt==='ana'?(+c.ana?`à ${fN(c.ana)} h après la vidange`+(+c.rep?`, puis tous les ${fN(c.rep)} h si bonne`:''):'pas d\'analyse prévue'):(+c.vid?`à ${fN(c.vid)} h, ou si l'analyse n'est pas bonne`:"si l'analyse n'est pas bonne")};
+const hoursOf=x=>{const g=(x.gamme||[]).map(gi).find(g=>g.k==='v'&&/heure/.test(norm(g.t))&&!/depuis|derniere/.test(norm(g.t))&&numv(g.v)!=null);return g?numv(g.v):(+x.heuresFct>0?+x.heuresFct:null)};
+const anaRes=x=>{const C=(x.gamme||[]).map(gi).filter(isChk),r=C.find(g=>/resultat/.test(norm(g.t))&&g.r);return r?(r.r==='NOK'?'NOK':'OK'):C.some(g=>g.r==='NOK')?'NOK':'OK'};
+/* qui utilise la GMAO sur cet appareil */
+let ME='';try{ME=localStorage.getItem('gmao.me')||''}catch(e){}
+const initials=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+function setMe(n){ME=n||'';try{n?localStorage.setItem('gmao.me',n):localStorage.removeItem('gmao.me')}catch(e){}meChip()}
+function meChip(){const b=$('#me');if(b)b.innerHTML=`${IC.user}<span class="mel">${esc(ME||'Qui êtes-vous ?')}</span><span class="mei">${esc(ME?initials(ME):'?')}</span>`}
+
+function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
+function banner(t){const b=$('#banner');b.textContent=t||'';b.hidden=!t}
+const KEY={machines:'m',interventions:'i',plans:'p',gammes:'g',config:'cfg'};
+async function put(col,id,data){
+  if(ro){toast('Accès en lecture seule : modification impossible');throw new Error('ro')}
+  const b={...data};delete b.id;
+  if(col!=='config'){const who=ME||(await whoAsk())||'',old=S[KEY[col]][id],t=nowS();b.modifPar=who;b.modifLe=t;
+    if(!old){b.creePar=b.creePar||who;b.creeLe=b.creeLe||t}
+    if(col==='interventions'){if(b.etat==='cloture'&&(!old||old.etat!=='cloture')&&!/PMI/.test(b._act||''))b.cloturePar=who;b.log=trace(old,b,who,t)}}
+  delete b._act;Object.keys(b).forEach(k=>b[k]===undefined&&delete b[k]);
+  if(!db){if(col==='config'){if(id==='listes'){S.cfgRaw=b;S.cfg={...DEF,...b}}else if(id==='sauvegarde'){S.bk=b;S.bkOk=true}}else S[KEY[col]]={...S[KEY[col]],[id]:{...b,id}};refresh();return}
+  try{await db.collection(col).doc(id).set(b)}catch(e){fail(e);throw e}
+}
+async function del(col,id){
+  if(ro){toast('Accès en lecture seule : modification impossible');throw new Error('ro')}
+  if(!db){const o={...S[KEY[col]]};delete o[id];S[KEY[col]]=o;refresh();return}
+  try{await db.collection(col).doc(id).delete()}catch(e){fail(e);throw e}
+}
+/* journal de chaque intervention : qui, quand, quoi */
+const TRK={titre:'titre',machineId:'machine',type:'type',criticite:'criticité',tech:'technicien',echeance:'date prévue',description:'description',cause:'cause',travaux:'travaux',dateInterv:"date d'intervention",duree:'temps passé',arretH:'arrêt',cout:'coût',arret:"machine à l'arrêt",chefPoste:'visa'};
+const ETA={cloture:'Clôturée',annule:'Annulée',souche:'Marquée comme souche PMI',ouvert:'Rouverte',encours:'Rouverte'};
+function trace(o,b,who,t){const L=(o&&o.log||[]).slice(-39);let a=b._act||'';
+  if(!a){if(!o)a='Créée';else if(o.etat!==b.etat)a=ETA[b.etat]||'Modifiée';
+    else{const ch=Object.keys(TRK).filter(k=>String(o[k]??'')!==String(b[k]??'')).map(k=>TRK[k]);if(JSON.stringify(o.gamme||[])!==JSON.stringify(b.gamme||[]))ch.push('contrôles');if(!ch.length)return o.log||[];a='Modifiée : '+ch.join(', ')}}
+  L.push({d:t,p:who,a});return L}
+function whoAsk(){return new Promise(res=>{const m=$('#modal');if(modalFin){res('');return}const L=uniq([...(S.cfg.techniciens||[])]);
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Qui utilise la GMAO ?</h2><p class="mut">Votre nom est enregistré tout seul sur ce que vous créez, modifiez ou clôturez. Il reste mémorisé sur cet appareil : pour changer, touchez le nom en haut de l'écran.</p><div class="who">${L.map(t=>`<button class="btn${t===ME?' primary':''}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><label style="margin-top:14px">${L.length?'Autre nom':'Votre nom'}<input id="who_o" autocomplete="off"></label><div class="mact"><button class="btn" data-a="no">Plus tard</button><button class="btn primary" data-a="ok">Valider</button></div></div>`;
+  m.hidden=false;const fin=v=>{m.hidden=true;m.innerHTML='';m.onkeydown=null;modalFin=null;res(v)};modalFin=fin;
+  const ok=()=>{const v=$('#who_o',m).value.trim().toUpperCase();if(!v){$('#who_o',m).focus();return}setMe(v);fin(v)};
+  m.onclick=e=>{const b=e.target.closest('[data-v]');if(b){setMe(b.dataset.v);fin(b.dataset.v);return}const a=e.target.closest('[data-a]');if(a){a.dataset.a==='ok'?ok():fin('')}else if(e.target===m)fin('')};
+  m.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='who_o'){e.preventDefault();ok()}};
+  setTimeout(()=>{const f=$('.who .btn',m)||$('#who_o',m);f&&f.focus()},20)})}
+function fail(e){const c=e&&e.code;if(c==='permission-denied'){ro=true;banner("Ce compte n'a pas accès à la GMAO : demandez à l'administrateur de l'ajouter à la liste des personnes autorisées.")}else if(c==='resource-exhausted')toast("Limite gratuite du jour atteinte : réessayez demain.",6000);else if(c==='invalid_argument'){ro=true;banner('Votre accès est en lecture seule : demandez au propriétaire un accès Contributeur pour saisir des interventions.')}else if(c==='quota_exceeded')toast('La base est pleine : '+(e.message||'supprimez ou archivez des données.'),5000);else toast("L'enregistrement a échoué, réessayez.")}
+
+/* ---------- routing ---------- */
+const VIEWS={
+  accueil:{shell:()=>'<div id="dyn"></div>',fill:fAccueil},
+  machines:{shell:shMachines,fill:fMachines},
+  machine:{shell:()=>'<div id="dyn"></div>',fill:fMachine},
+  interventions:{shell:shInter,fill:fInter},
+  preventif:{shell:shPrev,fill:fPrev},
+  reglages:{shell:shReg,fill:fReg}
+};
+function go(){
+  const h=decodeURIComponent(location.hash.slice(1)),mm=/^machine-([A-Za-z0-9_-]+)$/.exec(h);
+  const r=mm?'machine':(VIEWS[h]&&h!=='machine'?h:'accueil');
+  if(r!==route||arg!==(mm?mm[1]:null))histAll=false;
+  route=r;arg=mm?mm[1]:null;
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(route==='machine'?'machines':route)));
+  $('#view').innerHTML=VIEWS[route].shell();
+  fill();window.scrollTo(0,0);
+}
+function fill(){const d=$('#dyn');if(!d)return;if(!S.loaded&&route!=='reglages'){d.innerHTML='<p class="mut">Chargement des données…</p>';return}VIEWS[route].fill()}
+let raf=0,pending=false;
+function refresh(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const d=$('#dyn'),a=document.activeElement;if(d&&a&&d.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pending=true;return}fill()})}
+document.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(refresh,0)}});
+window.addEventListener('hashchange',go);
+
+/* ---------- À traiter ---------- */
+const URG={s:'À surveiller',f:'À faire',a:'Machine arrêtée'};
+function taskRow(x){const m=mach(x.machineId),l=isLate(x);return`<div class="task${l?' late':''}"><button class="tmain" data-act="openI" data-id="${esc(x.id)}"><b>${esc(x.titre)}</b><span>${esc(m.libelle)} · ${isCst(x)?`Constat${x.contact?' de '+esc(x.contact):''}${x.urg?' · '+esc(URG[x.urg]||''):''}`:`${esc(x.type||'Sans type')} · ${esc(x.tech||'non attribuée')}`}</span></button><span class="due">${esc(rel(due(x)))}</span><button class="btn s ok" data-act="closeI" data-id="${esc(x.id)}">${IC.ok}Clôturer</button></div>`}
+function grp(t,L,cls,max=8){if(!L.length)return'';return`<div class="grp ${cls||''}"><h3><span class="dot"></span>${t} · ${L.length}</h3>${L.slice(0,max).map(taskRow).join('')}${L.length>max?`<a href="#interventions" class="more" data-act="seeList" data-v="${cls==='bad'?'retard':cls==='warn'?'constats':'ouvertes'}">Voir les ${L.length-max} autres</a>`:''}</div>`}
+function bars(){
+  const t=pd(today()),cols=[];
+  for(let k=11;k>=0;k--){const d=new Date(t.getFullYear(),t.getMonth()-k,1);cols.push({k:iso(d).slice(0,7),l:MOIS[d.getMonth()].slice(0,1),n:MOIS[d.getMonth()]+' '+d.getFullYear(),p:0,c:0})}
+  Object.values(S.i).forEach(x=>{if(x.etat!=='cloture')return;const c=cols.find(c=>(x.dateInterv||x.dateCreation||'').startsWith(c.k));if(c)isPrev(x)?c.p++:c.c++});
+  const mx=Math.max(1,...cols.map(c=>c.p+c.c)),H=120;
+  return`<div class="leg"><span><i class="sw p"></i>Préventif</span><span><i class="sw c"></i>Correctif</span></div><div class="bars">${cols.map(c=>`<div class="bcol" title="${c.n} : ${c.p} préventif${pl(c.p)}, ${c.c} correctif${pl(c.c)}"><em>${c.p+c.c||''}</em>${c.c?`<i class="c" style="height:${Math.round(c.c/mx*H)}px"></i>`:''}${c.p?`<i class="p" style="height:${Math.round(c.p/mx*H)}px"></i>`:''}<span>${c.l}</span></div>`).join('')}</div>`;
+}
+const isDueP=(p,n=7)=>p.actif!==false&&live(S.m[p.machineId])&&!openFor(p.id)&&(p.cpt?cptInfo(p).st==='due':!!p.prochaine&&days(today(),p.prochaine)<=n);
+const dueSoonPlans=(n=7)=>Object.values(S.p).filter(p=>isDueP(p,n));
+const oldRel=()=>mlist().filter(m=>hgrp(m)&&m.statut!=='Arrêtée'&&(!m.releve||days(m.releve,today())>45));
+function pState(m,ob){if(mStop(m,ob))return{k:'v',l:'ARRÊT'};const o=oil(m);if(!o||!o.known)return{k:'u',l:'?'};const h=hNow(m);
+  if(o.vidNow||(o.vidAt!=null&&h>=o.vidAt))return{k:'v',l:'VIDANGE'};if(o.anaAt!=null&&h>=o.anaAt)return{k:'a',l:'ANALYSE'};return{k:'o',l:'OK'}}
+function pBoard(ob){const P=mlist().filter(m=>hgrp(m)).sort((a,b)=>(parseInt(a.libelle)||999)-(parseInt(b.libelle)||999)||String(a.code).localeCompare(String(b.code)));if(!P.length)return'';
+  return`<section class="panel pb"><div class="sh"><h2>Presses · heures depuis la vidange</h2><div class="leg"><span><i style="background:var(--bad)"></i>Vidange à faire</span><span><i style="background:var(--amb)"></i>Analyse d'huile à faire</span><span><i style="background:var(--ok)"></i>À jour</span></div></div><div class="ptiles">${P.map(m=>{const o=oil(m),st=pState(m,ob),n=parseInt(m.libelle),since=o&&o.known?Math.max(0,Math.round(hNow(m)-o.vh)):null;
+    return`<a class="pt ${st.k}" href="#machine-${esc(m.id)}" title="${esc(m.libelle)} : ${since!=null?fN(since)+' h depuis la vidange':'vidange à saisir'}${st.k==='v'||st.k==='a'?' · '+st.l.toLowerCase():''}"><span class="pn">${isNaN(n)?esc(m.code):pad(n)}</span><i>${st.l}</i><span class="ph">${since!=null?fN(since)+' h':'vidange ?'}</span></a>`}).join('')}</div></section>`}
+const stT=(t,c)=>`<span class="st ${c||''}">${esc(t)}</span>`;
+const lateTxt=d=>rel(d).replace('en retard de ','');
+function iRow(x){const m=mach(x.machineId),l=isLate(x),c=isCst(x);
+  const st=c?stT('Constat'+(x.urg?' · '+(URG[x.urg]||''):''),x.urg==='a'||l?'bad':'warn'):l?stT('Retard '+lateTxt(due(x)),'bad'):stT(rel(due(x))||'Ouverte');
+  return`<tr class="rl" data-act="openI" data-id="${esc(x.id)}"><td class="d tdue">${fr(due(x))||'—'}</td><td class="tti"><b>${esc(x.titre)}</b>${x.numero?`<span class="code"> · n° ${esc(x.numero)}</span>`:''}</td><td class="tm">${esc(m.libelle)}</td><td class="tt">${esc((c?x.contact:x.tech)||'—')}</td><td class="ts">${st}</td><td class="ta"><button class="btn s ok" data-act="closeI" data-id="${esc(x.id)}">${IC.ok}Clôturer</button></td></tr>`}
+function pRow(p){const m=mach(p.machineId),t=today();let e,st;
+  if(p.cpt){const c=cptInfo(p);e=c.t!=null?fN(c.t)+' h':'—';st=p.cpt==='ana'?stT("Analyse d'huile à faire",'warn'):stT('Heures atteintes','bad')}
+  else{const d=days(t,p.prochaine);e=fr(p.prochaine);st=d<0?stT('À créer · retard '+lateTxt(p.prochaine),'bad'):stT(d===0?"À créer aujourd'hui":'À créer · '+rel(p.prochaine),'warn')}
+  return`<tr class="rl" data-act="editP" data-id="${esc(p.id)}"><td class="d tdue">${e}</td><td class="tti"><b>${esc(p.titre)}</b></td><td class="tm">${esc(m.libelle)}</td><td class="tt">${esc(p.tech||'—')}</td><td class="ts">${st}</td><td class="ta"><button class="btn s" data-act="genOne" data-id="${esc(p.id)}">Créer</button></td></tr>`}
+function fAccueil(){
+  const t=today(),I=Object.values(S.i),open=I.filter(isOpen).sort(byDue),cst=open.filter(isCst),rest=open.filter(x=>!isCst(x));
+  const late=open.filter(isLate),rl=rest.filter(isLate),tail=rest.filter(x=>!isLate(x));
+  const mo=t.slice(0,7),done=I.filter(x=>x.etat==='cloture'&&(x.dateInterv||'').startsWith(mo));
+  const ob=openByMachine(),stopped=mlist().filter(m=>mStop(m,ob)),nm=mlist().length,orl=oldRel();
+  const pk=p=>p.cpt?t:(p.prochaine||t),dp=dueSoonPlans().sort((a,b)=>pk(a).localeCompare(pk(b))||String(a.titre).localeCompare(String(b.titre)));
+  const ups=Object.values(S.p).filter(p=>p.actif!==false&&live(S.m[p.machineId])&&!openFor(p.id)&&!isDueP(p)).map(p=>{if(p.cpt){const c=cptInfo(p);if(c.t==null||!c.eta)return null;return days(t,c.eta)<=30?{p,d:c.eta,c}:null}return p.prochaine&&days(t,p.prochaine)<=30?{p,d:p.prochaine}:null}).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d));
+  const mn=MOIS[+t.slice(5,7)-1],ba=bkAge(),bkDue=S.bkOk&&!ro&&nm&&(ba==null||ba>=7);
+  const dl=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),day=dl.charAt(0).toUpperCase()+dl.slice(1);
+  const notes=(bkDue?`<div class="note"><p><b>${S.bk?`Dernière sauvegarde il y a ${ba} jours`:"Aucune sauvegarde pour l'instant"}</b> : un clic enregistre toute la GMAO dans un fichier Excel. Rangez-le sur le réseau ou une clé USB.</p><button class="btn s primary" data-act="backup">Sauvegarder</button></div>`:'')+(n=>n?`<div class="note"><p><b>${n} appel${pl(n)} ouvert${pl(n)} ressemble${n>1?'nt':''} à des souches PMI</b> : la plus ancienne intervention ouverte d'un préventif récurrent, gardée comme modèle. Une souche ne compte pas comme du retard.</p><button class="btn s" data-act="souChk">Vérifier</button></div>`:'')(souCands().length);
+  if(!nm){$('#dyn').innerHTML=`<div class="chd"><div><h1>Bienvenue dans votre GMAO</h1><p class="mut">${esc(day)}</p></div></div>${notes}<div class="empty"><p>Commencez par ajouter vos machines, ou importez la liste exportée de votre ancien logiciel.</p><p style="margin-top:12px" class="acts"><button class="btn primary" data-act="newM">Ajouter une machine</button><a class="btn" href="#reglages">Importer depuis PMI</a></p></div>`;return}
+  const stc=(n,l,cls,at)=>`<button class="stc ${cls}" ${at}>${l}</button>`,LIM=6;
+  const rows=[...cst.map(iRow),...rl.map(iRow),...dp.map(pRow),...tail.slice(0,LIM).map(iRow)].join('');
+  $('#dyn').innerHTML=`<div class="chd"><div><h1>${esc(day)}</h1><p class="mut sm">${nm} machine${pl(nm)} en service</p></div><div class="stats">
+    ${stc(late.length,`${late.length} en retard`,late.length?'bad':'ok','data-act="seeList" data-v="retard"')}
+    ${cst.length?stc(cst.length,`${cst.length} constat${pl(cst.length)}`,'warn','data-act="seeList" data-v="constats"'):''}
+    ${stc(dp.length,`${dp.length} préventif${pl(dp.length)} à créer`,dp.length?'warn':'ok','data-act="seePrev"')}
+    ${stc(stopped.length,`${stopped.length} machine${pl(stopped.length)} en panne`,stopped.length?'bad':'ok','data-act="goH" data-v="machines"')}
+    ${stc(done.length,`${done.length} fermée${pl(done.length)} en ${mn}`,'','data-act="seeList" data-v="fermees"')}</div></div>
+  ${notes}${pBoard(ob)}
+  <section class="panel tp"><div class="sh"><h2>À traiter</h2><div class="acts">${dp.length?`<button class="btn s" data-act="gen">Choisir les préventifs à créer (${dp.length})</button>`:''}<a class="btn s" href="#interventions">Toutes les interventions</a></div></div>
+  ${rows?`<div style="overflow-x:auto"><table class="ttab"><thead><tr><th>Échéance</th><th>Intervention</th><th>Machine</th><th>Technicien</th><th>État</th><th><span class="vh">Action</span></th></tr></thead><tbody>${rows}</tbody></table></div>${tail.length>LIM?`<a href="#interventions" class="more" data-act="seeList" data-v="ouvertes">Voir les ${tail.length-LIM} autres interventions ouvertes</a>`:''}`:`<div class="empty">Rien à traiter : tout est à jour.<p style="margin-top:12px"><button class="btn" data-act="newI">Déclarer une intervention</button></p></div>`}</section>
+  <div class="c3"><section class="panel"><h2>Préventifs des 30 prochains jours</h2>${ups.length?ups.slice(0,8).map(({p,d,c})=>`<div class="li"><div><b>${esc(p.titre)}</b><span class="mut">${c?`à ${fN(c.t)} h · vers le ${fr(d)}`:`${fr(d)} · ${esc(rel(d))}`}</span></div><button class="btn s" data-act="genOne" data-id="${esc(p.id)}">Créer</button></div>`).join(''):'<p class="mut">Rien d\'autre de prévu dans les 30 prochains jours.</p>'}</section>
+  <section class="panel"><h2>Interventions fermées, 12 mois</h2>${bars()}</section>
+  <section class="panel"><h2>Compteurs d'heures</h2>${orl.length?`<p class="mut">${orl.length} presse${pl(orl.length)} sans relevé depuis plus de 45 jours.</p>`:'<p class="mut">Relevés à jour.</p>'}<p style="margin:10px 0 16px"><button class="btn s${orl.length?' primary':''}" data-act="cpt">Relever les compteurs</button></p>
+   <h2>Machines en panne</h2>${stopped.length?stopped.map(m=>`<div class="li"><a href="#machine-${esc(m.id)}"><b>${esc(m.libelle)}</b><span class="mut">${esc(m.code)}</span></a>${mPill(m,ob)}</div>`).join(''):'<p class="mut">Aucune machine en panne.</p>'}</section></div>
+  <p class="hint"><kbd>C</kbd> constat · <kbd>N</kbd> nouvelle intervention · <kbd>/</kbd> rechercher · <kbd>Échap</kbd> fermer</p>`;
+}
+
+/* ---------- Machines ---------- */
+function shMachines(){return`<div class="hrow"><div><h1>Machines</h1><p class="mut" id="mcount"></p></div><div class="acts"><button class="btn" data-act="cpt">Relever les compteurs</button><button class="btn primary" data-act="newM">${IC.plus}Machine</button></div></div><div class="bar"><input type="search" id="qm" placeholder="Rechercher : code parc, libellé, n° de série…" value="${esc(FM.q)}" aria-label="Rechercher une machine"><select id="fam" aria-label="Famille"></select><select id="fat" aria-label="Atelier"></select></div><div id="dyn"></div>`}
+function syncSel(el,items,blank,val){if(!el||document.activeElement===el)return;const h=`<option value="">${esc(blank)}</option>`+items.map(o=>`<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.value=val||''}
+function fMachines(){
+  const all=msorted(),ob=openByMachine(),t=today(),q=norm(FM.q);
+  syncSel($('#fam'),uniq([...(S.cfg.familles||[]),...all.map(m=>m.famille)]).sort().map(v=>({v,l:v})),'Toutes les familles',FM.fam);
+  syncSel($('#fat'),uniq([...(S.cfg.ateliers||[]),...all.map(m=>m.atelier)]).sort().map(v=>({v,l:v})),'Tous les ateliers',FM.at);
+  const ins=all.filter(live),hs=all.filter(m=>!live(m)),base=FM.hs?hs:ins;
+  const tab=(v,l,n)=>`<button class="chip${FM.hs===v?' on':''}" data-act="fMs" data-v="${v?1:''}" aria-pressed="${FM.hs===v}">${l}<i>${n}</i></button>`;
+  const L=base.filter(m=>(!FM.fam||m.famille===FM.fam)&&(!FM.at||m.atelier===FM.at)&&(!q||norm([m.code,m.libelle,m.serie,m.famille,m.marque,m.modele,m.atelier].join(' ')).includes(q)));
+  $('#mcount').textContent=base.length?(L.length<base.length?`${L.length} sur ${base.length}`:`${base.length} machine${pl(base.length)}`)+(FM.hs?' hors service':' en service'):'';
+  $('#dyn').innerHTML=`<div class="chips" role="group" aria-label="Statut">${tab(false,'En service',ins.length)}${tab(true,'Hors service',hs.length)}</div>`+(FM.hs&&L.length?'<p class="mut sm" style="margin:-4px 0 12px">Machines réformées ou remplacées : leur historique reste consultable, leur préventif est en pause.</p>':'')+(L.length?`<div class="mgrid">${L.map(m=>{const o=ob[m.id]||[],lt=o.filter(isLate).length,nx=[...o.map(due),...Object.values(S.p).filter(p=>p.machineId===m.id&&p.actif!==false&&!openFor(p.id)&&!p.cpt).map(p=>p.prochaine)].filter(Boolean).sort()[0];return`<a class="mcard" href="#machine-${esc(m.id)}"><div class="r1"><span class="code">${esc(m.code)}</span>${mPill(m,ob)}</div><b>${esc(m.libelle)}</b><span class="mut sm">${esc([m.famille,m.atelier].filter(Boolean).join(' · ')||'Famille et atelier à compléter')}</span><div class="r3"><span>${o.length} ouverte${pl(o.length)}</span>${lt?`<span class="late-t">${lt} en retard</span>`:''}<span class="mut">${nx?'Prochaine : '+fr(nx):'Rien de prévu'}</span></div></a>`}).join('')}</div>`:`<div class="empty">${FM.hs&&!hs.length?'Aucune machine hors service.':all.length?'Aucune machine ne correspond.':'Aucune machine pour l\'instant.'}${FM.hs?'':'<p style="margin-top:12px"><button class="btn primary" data-act="newM">Ajouter une machine</button></p>'}</div>`);
+}
+function fMachine(){
+  const m=S.m[arg];
+  if(!m){$('#dyn').innerHTML='<p>Machine introuvable. <a href="#machines">Retour à la liste</a></p>';return}
+  const L=plist(),k=L.findIndex(x=>x.id===m.id),ob=openByMachine(),I=Object.values(S.i).filter(x=>x.machineId===m.id);
+  const open=I.filter(isOpen).sort(byDue),hist=I.filter(x=>!isOpen(x)&&!isSouche(x)).sort(byDone),P=Object.values(S.p).filter(p=>p.machineId===m.id).sort((a,b)=>(a.prochaine||'').localeCompare(b.prochaine||''));
+  const y1=addP(today(),-1,'a'),yr=hist.filter(x=>x.etat==='cloture'&&(x.dateInterv||'')>=y1),pan=yr.filter(x=>!isPrev(x)).length,hh=yr.reduce((s,x)=>s+(+x.duree||0),0),ar=yr.reduce((s,x)=>s+(+x.arretH||0),0);
+  const f=(l,v)=>`<div><dt>${l}</dt><dd>${esc(v)||'<span class="mut">—</span>'}</dd></div>`;
+  const hs=histAll?hist:hist.slice(0,12);
+  $('#dyn').innerHTML=`<div class="mtop"><a class="back" href="#machines">${IC.l}Machines</a><div class="pager"><button class="btn icon s" data-act="step" data-d="first" title="Première" aria-label="Première machine"${k<=0?' disabled':''}>${IC.ll}</button><button class="btn icon s" data-act="step" data-d="-1" title="Précédente (←)" aria-label="Machine précédente"${k<=0?' disabled':''}>${IC.l}</button><span>${k+1} / ${L.length}</span><button class="btn icon s" data-act="step" data-d="1" title="Suivante (→)" aria-label="Machine suivante"${k>=L.length-1?' disabled':''}>${IC.r}</button><button class="btn icon s" data-act="step" data-d="last" title="Dernière" aria-label="Dernière machine"${k>=L.length-1?' disabled':''}>${IC.rr}</button></div></div>
+  <div class="mhead"><div><span class="code">${esc(m.code)}</span><h1>${esc(m.libelle)}</h1><div class="tags">${mPill(m,ob)}${m.criticite?`<span class="pill${m.criticite==='Critique'||m.criticite==='Haute'?' warn':''}">Criticité ${esc(m.criticite)}</span>`:''}${m.famille?`<span class="pill">${esc(m.famille)}</span>`:''}</div></div><div class="acts"><button class="btn" data-act="editM" data-id="${esc(m.id)}">Modifier la fiche</button><button class="btn" data-act="cst" data-m="${esc(m.id)}">${IC.eye}Constat</button><button class="btn primary" data-act="newI" data-m="${esc(m.id)}">${IC.plus}Intervention</button></div></div>${live(m)?'':'<div class="note" style="margin-top:14px"><p><b>Machine réformée</b> : elle n\'est plus dans le parc. Son historique est conservé ; elle n\'apparaît plus dans les listes, le tableau de bord ni le préventif.</p></div>'}
+  <dl class="facts">${f('N° de série',m.serie)}${f('Marque · modèle',[m.marque,m.modele].filter(Boolean).join(' · '))}${f('Atelier · emplacement',[m.atelier,m.emplacement].filter(Boolean).join(' · '))}${f('Mise en service',fr(m.miseService))}${f('Heures de fonctionnement',m.compteur?fN(m.compteur)+' h'+(m.releve?' · relevé le '+fr(m.releve):''):'')}${f('Garantie',m.garantie?m.garantie+(m.garantieFin?' jusqu\'au '+fr(m.garantieFin):''):'')}${m.pieces?f('Pièces produites',(+m.pieces).toLocaleString('fr-FR')):''}${m.version?f('Version',m.version):''}${m.article?f('Code article',m.article):''}${f('Contact SAV',m.sav)}</dl>
+  <div class="cols"><div>
+   <section><div class="sh"><h2>Interventions ouvertes · ${open.length}</h2></div>${open.length?`<div class="tw"><table class="stack"><thead><tr><th>N°</th><th>Titre</th><th>Type</th><th>À faire pour</th><th>Technicien</th><th></th></tr></thead><tbody>${open.map(x=>`<tr class="rl" data-act="openI" data-id="${esc(x.id)}"><td class="n">${esc(x.numero)}</td><td><b>${esc(x.titre)}</b></td><td>${esc(x.type)}</td><td class="d${isLate(x)?' late-t':''}">${fr(due(x))}</td><td class="d">${esc(x.tech)}</td><td><button class="btn s ok" data-act="closeI" data-id="${esc(x.id)}">Clôturer</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Aucune intervention ouverte sur cette machine.</p>'}</section>
+   <section><div class="sh"><h2>Historique · ${hist.length}</h2><button class="btn s" data-act="impM" data-id="${esc(m.id)}">Importer l'historique PMI</button></div>${hist.length?`<div class="tw"><table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Titre</th><th>Type</th><th>Technicien</th><th class="n">Durée</th></tr></thead><tbody>${hs.map(x=>`<tr class="rl" data-act="openI" data-id="${esc(x.id)}"><td class="n">${esc(x.numero)}</td><td class="d">${fr(x.dateInterv||x.dateCreation)}</td><td><b>${esc(x.titre)}</b>${x.etat==='annule'?' <span class="pill">Annulée</span>':''}</td><td>${esc(x.type)}</td><td class="d">${esc(x.tech)}</td><td class="n">${x.duree?fmtH(+x.duree):''}</td></tr>`).join('')}</tbody></table></div>${hist.length>hs.length?`<p><button class="btn s" data-act="histAll" style="margin-top:10px">Afficher tout l'historique (${hist.length})</button></p>`:''}`:'<p class="mut">Pas encore d\'historique. Reprenez celui de PMI avec le bouton ci-dessus.</p>'}</section>
+  </div><aside>${cptBox(m)}
+   <section><div class="sh"><h2>Souches préventives</h2><button class="btn s" data-act="newP" data-m="${esc(m.id)}">${IC.plus}Souche</button></div>${P.length?P.map(p=>{const o=openFor(p.id);return`<div class="li"><div><b>${esc(p.titre)}</b><span class="mut">${esc(pfreq(p))} · ${p.actif===false?'en pause':o?'intervention '+esc(numL(o))+' en cours':p.cpt?esc(cptTxt(p)):p.prochaine?'prochaine le '+fr(p.prochaine):'à lancer'}</span></div><div class="acts">${p.actif===false?'':o?`<button class="btn s" data-act="openI" data-id="${esc(o.id)}">Ouvrir</button>`:`<button class="btn s" data-act="genOne" data-id="${esc(p.id)}">Générer</button>`}<button class="btn s" data-act="editP" data-id="${esc(p.id)}">Modifier</button></div></div>`}).join(''):'<p class="mut">Aucune souche. Une souche contient la liste de contrôle et la fréquence d\'un préventif.</p>'}</section>
+   <section><h2>12 derniers mois</h2><div class="figs"><div><b>${pan}</b><span>panne${pl(pan)}</span></div><div><b>${fmtH(hh)}</b><span>de maintenance</span></div><div><b>${fmtH(ar)}</b><span>d'arrêt</span></div></div></section>
+   <section><div class="sh"><h2>Mémo</h2><button class="btn s" data-act="editM" data-id="${esc(m.id)}" data-f="memo">Modifier</button></div>${m.memo?`<div class="memo">${esc(m.memo)}</div>`:'<p class="mut">Notes utiles : réglages, fournisseurs, astuces, références de pièces…</p>'}</section>
+  </aside></div>`;
+}
+const plist=()=>S.m[arg]&&!live(S.m[arg])?msorted():mlist();
+const cptTxt=p=>{const c=cptInfo(p);return c.bad?'machine non reconnue':!c.o||!c.o.known?'heures de la dernière vidange à saisir':c.t==null?(p.cpt==='ana'&&(c.o.vidNow||c.vid)?'vidange à faire, pas d\'analyse':'rien de prévu au compteur'):c.st==='due'?`à faire : ${fN(c.t)} h atteintes`:`à ${fN(c.t)} h, encore ≈ ${fN(c.left)} h${c.eta?' (vers le '+fr(c.eta)+')':''}`};
+function cptBox(m){const o=oil(m),h=numv(m.compteur);if(!o&&h==null&&!isPress(m))return'';
+  const L=[['Compteur',h!=null?fN(h)+' h':'—',m.releve?'relevé le '+fr(m.releve):'jamais relevé',0]];
+  if(o){if(!o.known)L.push(['Dernière vidange','à saisir',"Indiquez ses heures pour suivre l'analyse d'huile et la vidange au compteur.",1]);
+    else{L.push(['Depuis la vidange',fN(o.since)+' h',`vidange le ${fr(m.vidD)||'?'} à ${fN(o.vh)} h`,0]);
+      if(o.anaDone)L.push(["Analyse d'huile",o.anaDone==='NOK'?'pas bonne':'bonne',`le ${fr(m.anaD)||'?'} à ${fN(m.anaH)} h`,o.anaDone==='NOK']);
+      const hE=hNow(m),stp=(lb,T)=>{if(T==null)return;const left=T-hE,e=eta(m,T);L.push([lb,'à '+fN(T)+' h',left<=0?'à faire maintenant':`encore ≈ ${fN(left)} h${e?' · vers le '+fr(e):''}`,left<=0])};
+      stp("Prochaine analyse d'huile",o.anaAt);stp('Vidange',o.vidAt)}}
+  return`<section class="cbox"><div class="sh"><h2>Compteur${o?' et vidange':''}</h2><button class="btn s primary" data-act="relM" data-id="${esc(m.id)}">Relever</button></div>${L.map(([a,b,c,bad])=>`<div class="li"><div><span class="mut sm">${esc(a)}</span><b class="v${bad?' late-t':''}">${esc(b)}</b><span class="mut sm">${esc(c)}</span></div></div>`).join('')}${o?`<p style="margin-top:8px"><button class="btn s" data-act="vidM" data-id="${esc(m.id)}">Modifier vidange et analyse</button></p>`:''}</section>`}
+function step(d){const L=plist(),k=L.findIndex(m=>m.id===arg);let n=d==='first'?0:d==='last'?L.length-1:k+d;n=Math.max(0,Math.min(L.length-1,n));if(L[n]&&L[n].id!==arg)location.hash='machine-'+L[n].id}
+
+/* ---------- Interventions ---------- */
+function shInter(){return`<div class="hrow"><div><h1>Interventions</h1></div><div class="acts"><button class="btn" data-act="exp" data-k="i">Exporter</button><button class="btn primary" data-act="newI">${IC.plus}Intervention</button></div></div><div class="bar"><input type="search" id="qi" placeholder="Rechercher : titre, machine, n°…" value="${esc(FI.q)}" aria-label="Rechercher une intervention"><select id="fit" aria-label="Type de panne"></select><select id="fite" aria-label="Technicien"></select><select id="fim" aria-label="Machine"></select></div><div id="dyn"></div>`}
+function fInter(){
+  syncSel($('#fit'),types().map(v=>({v,l:v})),'Tous les types',FI.type);
+  syncSel($('#fite'),techs().map(v=>({v,l:v})),'Tous les techniciens',FI.tech);
+  syncSel($('#fim'),msorted().map(m=>({v:m.id,l:m.code+' · '+m.libelle})),'Toutes les machines',FI.m);
+  const q=norm(FI.q);
+  let L=Object.values(S.i).filter(x=>(!FI.type||x.type===FI.type)&&(!FI.tech||x.tech===FI.tech)&&(!FI.m||x.machineId===FI.m)&&(!q||norm([x.numero,x.titre,mach(x.machineId).code,mach(x.machineId).libelle,x.tech,x.type].join(' ')).includes(q)));
+  const c={ouvertes:L.filter(isOpen).length,retard:L.filter(isLate).length,fermees:L.filter(x=>x.etat==='cloture').length,toutes:L.length,souches:L.filter(isSouche).length,constats:L.filter(x=>isCst(x)&&isOpen(x)).length};
+  L=L.filter(x=>FI.etat==='ouvertes'?isOpen(x):FI.etat==='retard'?isLate(x):FI.etat==='fermees'?x.etat==='cloture':FI.etat==='souches'?isSouche(x):FI.etat==='constats'?isCst(x)&&isOpen(x):true);
+  L.sort(FI.etat==='ouvertes'||FI.etat==='retard'||FI.etat==='constats'?byDue:byDone);
+  [...sel].forEach(id=>{if(!S.i[id]||!isOpen(S.i[id]))sel.delete(id)});
+  const V=L.slice(0,FI.lim),selectable=V.filter(isOpen),allOn=selectable.length&&selectable.every(x=>sel.has(x.id));
+  const ch=(v,l)=>`<button class="chip${FI.etat===v?' on':''}" data-act="fEtat" data-v="${v}" aria-pressed="${FI.etat===v}">${l}<i>${c[v]}</i></button>`;
+  const dc=x=>isOpen(x)?`<span class="${isLate(x)?'late-t':''}">${fr(due(x))}</span>`:fr(x.dateInterv||x.dateCreation);
+  $('#dyn').innerHTML=`<div class="chips" role="group" aria-label="État">${ch('ouvertes','Ouvertes')}${c.constats||FI.etat==='constats'?ch('constats','Constats'):''}${ch('retard','En retard')}${ch('fermees','Fermées')}${ch('toutes','Toutes')}${c.souches||FI.etat==='souches'?ch('souches','Souches PMI'):''}</div>
+  ${sel.size?`<div class="bulk"><b>${sel.size} sélectionnée${pl(sel.size)}</b><button class="btn s ok" data-act="bClose">${IC.ok}Clôturer</button><button class="btn s" data-act="bCancel">Annuler ces appels</button><button class="btn s" data-act="bSouche">Ce sont des souches</button><button class="btn s" data-act="bClear">Désélectionner</button></div>`:''}
+  ${V.length?`<div class="tw"><table class="stack"><thead><tr><th>${selectable.length?`<input type="checkbox" class="selall" aria-label="Tout sélectionner"${allOn?' checked':''}>`:''}</th><th class="n">N°</th><th>Machine</th><th>Titre</th><th>Type</th><th>${FI.etat==='fermees'?'Date':'Date prévue'}</th><th>Technicien</th><th>État</th></tr></thead><tbody>${V.map(x=>{const m=mach(x.machineId);return`<tr class="rl" data-act="openI" data-id="${esc(x.id)}"><td class="cb">${isOpen(x)?`<input type="checkbox" class="selc" value="${esc(x.id)}"${sel.has(x.id)?' checked':''} aria-label="Sélectionner l'intervention ${esc(x.numero)}">`:''}</td><td class="n">${esc(x.numero)}</td><td><b>${esc(m.libelle)}</b></td><td>${esc(x.titre)}</td><td>${esc(x.type)}</td><td class="d">${dc(x)}</td><td>${esc(x.tech)}</td><td>${etatPill(x)}</td></tr>`}).join('')}</tbody></table></div>${L.length>V.length?`<p><button class="btn s" data-act="more" style="margin-top:10px">Afficher plus (${L.length-V.length} restantes)</button></p>`:''}`:`<div class="empty">Aucune intervention ici.</div>`}`;
+}
+
+/* ---------- Préventif ---------- */
+function shPrev(){return`<div class="hrow"><div><h1>Souches préventives</h1><p class="mut">Une souche par machine et par préventif : sa liste de contrôle et sa fréquence, ou le compteur d'heures pour l'analyse d'huile et la vidange. « Générer » crée l'intervention, comme dans PMI. À la clôture, la suite se calcule toute seule.</p></div><div class="acts" id="pacts"></div></div><div class="bar"><input type="search" id="qp" placeholder="Rechercher : machine, code, souche…" value="${esc(FP.q)}" aria-label="Rechercher une souche"><select id="fpf" aria-label="Famille"></select><select id="fpu" aria-label="Fréquence"></select></div><div id="dyn"></div>`}
+function fPrev(){
+  const t=today(),ps=planSugg().length,gd=dueSoonPlans().length;
+  $('#pacts').innerHTML=`${ps?`<button class="btn" data-act="mkPlans">Créer les souches depuis l'historique (${ps})</button>`:''}${gd?`<button class="btn" data-act="gen">Choisir les préventifs à créer (${gd})</button>`:''}<button class="btn" data-act="cpt">Relever les compteurs</button><button class="btn" data-act="exp" data-k="p">Exporter</button><button class="btn primary" data-act="newP">${IC.plus}Souche</button>`;
+  const all=Object.values(S.p).filter(p=>!S.m[p.machineId]||live(S.m[p.machineId]));
+  syncSel($('#fpf'),uniq(all.map(p=>mach(p.machineId).famille).filter(Boolean)).sort().map(v=>({v,l:v})),'Toutes les familles',FP.fam);
+  syncSel($('#fpu'),uniq(all.map(fkey)).sort((a,b)=>fDays(a)-fDays(b)).map(v=>({v,l:v==='cpt'?"Au compteur d'heures":per(parseInt(v),v.slice(-1))})),'Toutes les fréquences',FP.fr);
+  const q=norm(FP.q),st=p=>p.actif===false?'pause':openFor(p.id)?'ouv':p.cpt?cptInfo(p).st:!p.prochaine?'lancer':days(t,p.prochaine)<=7?'due':'ok';
+  let L=all.filter(p=>{const m=mach(p.machineId);return(!FP.fam||m.famille===FP.fam)&&(!FP.fr||fkey(p)===FP.fr)&&(!q||norm([p.titre,m.code,m.libelle,p.gammeId&&S.g[p.gammeId]?S.g[p.gammeId].nom:''].join(' ')).includes(q))});
+  const c={toutes:L.length,due:0,lancer:0,ouv:0,pause:0};L.forEach(p=>{const k=st(p);if(c[k]!=null)c[k]++});
+  L=L.filter(p=>FP.etat==='toutes'||st(p)===FP.etat).sort((a,b)=>mach(a.machineId).code.localeCompare(mach(b.machineId).code)||fDays(fkey(a))-fDays(fkey(b))||a.titre.localeCompare(b.titre));
+  [...selP].forEach(id=>{const p=S.p[id];if(!p||p.actif===false||openFor(id))selP.delete(id)});
+  const V=L.slice(0,FP.lim),can=p=>p.actif!==false&&!openFor(p.id),selectable=V.filter(can),allOn=selectable.length&&selectable.every(p=>selP.has(p.id));
+  const ch=(v,l)=>`<button class="chip${FP.etat===v?' on':''}" data-act="fpEtat" data-v="${v}" aria-pressed="${FP.etat===v}">${l}<i>${c[v]}</i></button>`;
+  const nxc=p=>{if(openFor(p.id))return'<span class="pill ok">En cours</span>';const c=cptInfo(p);if(!c.o||!c.o.known)return c.m?`<button class="btn s" data-act="vidM" data-id="${esc(c.m.id)}">Saisir la vidange</button>`:'—';if(c.t==null)return`<span class="mut sm">${p.cpt==='ana'&&c.o.vidNow?'Analyse pas bonne : vidange à faire':c.vid?'Vidange à faire':'Rien de prévu'}</span>`;const d=c.st==='due';return`<b class="${d?'late-t':''}">${fN(c.t)} h</b><div class="sm ${d?'late-t':'mut'}">${d?'atteint':'encore ≈ '+fN(c.left)+' h'}${c.eta&&!d?' · '+fr(c.eta):''}</div>`};
+  const nx=p=>p.actif===false?'<span class="pill">En pause</span>':p.cpt?nxc(p):!p.prochaine?(openFor(p.id)?'<span class="pill ok">En cours</span>':'<span class="pill">À lancer</span>'):`<b class="${p.prochaine<t?'late-t':''}">${fr(p.prochaine)}</b><div class="sm ${p.prochaine<t?'late-t':'mut'}">${esc(rel(p.prochaine))}</div>`;
+  const G=Object.values(S.g).sort((a,b)=>a.nom.localeCompare(b.nom));
+  $('#dyn').innerHTML=`<div class="chips" role="group" aria-label="État">${ch('toutes','Toutes')}${ch('due','À générer')}${ch('lancer','À lancer')}${ch('ouv','En cours')}${ch('pause','En pause')}</div>
+  ${selP.size?`<div class="bulk"><b>${selP.size} souche${pl(selP.size)} sélectionnée${pl(selP.size)}</b><button class="btn s primary" data-act="bGen">Générer ${selP.size>1?'les interventions':"l'intervention"}</button><button class="btn s" data-act="bpClear">Désélectionner</button></div>`:''}
+  ${V.length?`<div class="tw"><table class="stack"><thead><tr><th>${selectable.length?`<input type="checkbox" class="pselall" aria-label="Tout sélectionner"${allOn?' checked':''}>`:''}</th><th>Prochaine</th><th>Souche</th><th>Machine</th><th>Fréquence</th><th>Dernière fois</th><th>Intervention</th></tr></thead><tbody>${V.map(p=>{const o=openFor(p.id),m=mach(p.machineId),n=nPts(pItems(p)),gn=p.gammeId&&S.g[p.gammeId];return`<tr class="rl" data-act="editP" data-id="${esc(p.id)}"><td class="cb">${can(p)?`<input type="checkbox" class="pselc" value="${esc(p.id)}"${selP.has(p.id)?' checked':''} aria-label="Sélectionner ${esc(p.titre)}">`:''}</td><td class="d">${nx(p)}</td><td><b>${esc(p.titre)}</b><div class="mut sm">${n?n+' point'+pl(n)+' de contrôle':'Pas de liste'}${gn?' · '+esc(gn.nom):''}</div></td><td><b>${esc(m.code)}</b><div class="mut sm">${esc(m.libelle)}</div></td><td>${p.cpt?`Au compteur<div class="mut sm">${esc(cptRule(p))}</div>`:per(+p.freq||1,p.unite)}</td><td class="d">${fr(p.derniere)||'—'}</td><td>${o?`<button class="btn s" data-act="openI" data-id="${esc(o.id)}">N° ${esc(o.numero)}</button>`:p.actif===false?'':`<button class="btn s" data-act="genOne" data-id="${esc(p.id)}">Générer</button>`}</td></tr>`}).join('')}</tbody></table></div>${L.length>V.length?`<p style="margin-top:12px"><button class="btn" data-act="fpMore">Afficher les ${L.length-V.length} autres</button></p>`:''}`:`<div class="empty">${all.length?'Aucune souche ne correspond.':'Aucune souche préventive.'}</div>`}
+  <section class="sec" style="margin-top:28px"><div class="sh"><h2>Gammes types · ${G.length}</h2><button class="btn s" data-act="newG">${IC.plus}Gamme type</button></div><p class="mut">Une liste de contrôle partagée par plusieurs souches : modifiez-la une fois, toutes les machines concernées en profitent.</p>${G.length?G.map(g=>{const u=all.filter(p=>p.gammeId===g.id).length,n=nPts(g.items);return`<div class="li"><div><b>${esc(g.nom)}</b><span class="mut">${n} point${pl(n)} · ${u} souche${pl(u)}</span></div><button class="btn s" data-act="editG" data-id="${esc(g.id)}">Modifier</button></div>`}).join(''):'<p class="mut">Aucune gamme type.</p>'}</section>`;
+}
+async function genFrom(p){
+  const x={numero:nextNum(),titre:p.titre,machineId:p.machineId,type:p.type||'PREVENTIF',criticite:'Moyenne',tech:p.tech||'',dateCreation:today(),echeance:p.prochaine||today(),garantie:mach(p.machineId).garantie||'Non garantie',etat:'ouvert',planId:p.id,gamme:pItems(p).map(g=>isChk(g)?{...g,r:''}:{...g}),famille:mach(p.machineId).famille||'',_act:'Générée depuis la souche'};
+  await put('interventions',uid(),x);
+}
+function pDue(p){if(p.cpt){const c=cptInfo(p);return{e:c.t!=null?'à '+fN(c.t)+' h':'',st:p.cpt==='ana'?stT("Analyse d'huile à faire",'warn'):stT('Heures atteintes','bad')}}
+  const d=days(today(),p.prochaine);return{e:fr(p.prochaine),st:d<0?stT('Retard '+lateTxt(p.prochaine),'bad'):stT(d===0?"Aujourd'hui":rel(p.prochaine),'warn')}}
+/* liste des préventifs dus : on coche, puis on crée */
+function genDue(){const m=$('#modal');if(modalFin||ro)return;const t=today(),pk=p=>p.cpt?t:(p.prochaine||t);
+  const L=dueSoonPlans().sort((a,b)=>pk(a).localeCompare(pk(b))||String(a.titre).localeCompare(String(b.titre)));
+  if(!L.length){toast('Aucun préventif à créer pour le moment');return}
+  m.innerHTML=`<div class="mbox pick" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Préventifs à créer</h2><p class="mut">Cochez ceux à créer maintenant. Les autres restent dans la liste pour plus tard.</p>
+  <label class="pkall"><input type="checkbox" id="pk_all">Tout cocher<span class="mut" id="pk_n"></span></label>
+  <div class="plist">${L.map(p=>{const mm=mach(p.machineId),n=nPts(pItems(p)),i=pDue(p);return`<label class="pk"><input type="checkbox" class="pkc" value="${esc(p.id)}"><span class="pkm"><b>${esc(p.titre)}</b><span class="mut sm">${esc(mm.libelle)}${p.tech?' · '+esc(p.tech):''}${n?' · '+n+' point'+pl(n)+' de contrôle':''}</span></span><span class="pkr">${i.st}${i.e?`<span class="d mut">${i.e}</span>`:''}</span></label>`}).join('')}</div>
+  <div class="mact"><button class="btn" data-a="no">Fermer</button><button class="btn primary" data-a="ok" disabled>Cochez au moins un préventif</button></div></div>`;
+  m.hidden=false;const ok=$('[data-a=ok]',m),cbs=$$('.pkc',m),all=$('#pk_all',m);let busy=false;
+  const upd=()=>{const k=cbs.filter(c=>c.checked).length;ok.disabled=!k;ok.textContent=k?`Créer ${k>1?'les '+k+' interventions':"l'intervention"}`:'Cochez au moins un préventif';all.checked=k===cbs.length;all.indeterminate=k>0&&k<cbs.length;$('#pk_n',m).textContent=k?` · ${k} sur ${cbs.length}`:` · ${cbs.length} préventif${pl(cbs.length)}`};
+  const fin=()=>{if(busy)return;m.hidden=true;m.innerHTML='';m.onchange=m.onclick=null;modalFin=null};modalFin=fin;
+  m.onchange=e=>{if(e.target===all)cbs.forEach(c=>c.checked=all.checked);upd()};
+  m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a){if(e.target===m)fin();return}if(a.dataset.a!=='ok')return fin();
+    const ids=cbs.filter(c=>c.checked).map(c=>c.value);if(!ids.length)return;busy=true;$$('button,input',m).forEach(b=>b.disabled=true);let n=0;
+    for(const id of ids){const p=S.p[id];if(!p||openFor(id))continue;ok.textContent=`Création… ${n+1} / ${ids.length}`;try{await genFrom(p);n++}catch(err){break}}
+    busy=false;fin();if(n)toast(`${n} intervention${pl(n)} préventive${pl(n)} créée${pl(n)}`,3500)};
+  upd();setTimeout(()=>(cbs[0]||ok).focus(),20)}
+async function genOne(id){const p=S.p[id];if(!p)return;const o=openFor(id);if(o)return openInter(o.id);try{await genFrom(p);toast(`Intervention « ${p.titre} » créée${p.prochaine?' pour le '+fr(p.prochaine):''}`,3500)}catch(e){}}
+async function bulkGen(){const ids=[...selP];let n=0;toast('Création des interventions…',8000);for(const id of ids){const p=S.p[id];if(!p||p.actif===false||openFor(id))continue;try{await genFrom(p);n++}catch(e){break}}selP.clear();fill();toast(`${n} intervention${pl(n)} préventive${pl(n)} créée${pl(n)}`)}
+
+/* ---------- Réglages ---------- */
+const LISTS=[['techniciens','Techniciens',''],['types','Types de panne','Un type qui commence par PREVENTIF compte comme préventif.'],['causes','Causes de panne',''],['ateliers','Ateliers',''],['familles','Familles de machines','']];
+function shReg(){return`<div class="hrow"><h1>Réglages</h1></div>
+<section class="sec"><h2>Compte</h2><p>Connecté avec <b>${esc((window.GMAO&&GMAO.auth.user())||'—')}</b> sur cet appareil.</p><div class="acts" style="margin-top:12px"><button class="btn" data-act="pwReset">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>
+<section class="sec"><h2>Listes de choix</h2><p class="mut">Une valeur par ligne. Elles remplissent les menus des fiches.</p><div class="g3">${LISTS.map(([k,l,h])=>`<label>${l}<textarea id="c_${k}" data-k="${k}" rows="7"></textarea>${h?`<span class="sm mut">${h}</span>`:''}</label>`).join('')}</div><button class="btn primary" data-act="saveCfg">Enregistrer les listes</button></section>
+<section class="sec"><h2>Analyse d'huile et vidange au compteur d'heures</h2><p class="mut">Heures comptées depuis la dernière vidange de chaque presse. Laissez vide ce qui ne s'applique pas.</p><div class="g3">${['net','hai'].map(g=>`<fieldset class="hset"><legend>${HDEF[g].nom}</legend><label>Analyse d'huile à (h)<input id="h_${g}_ana" inputmode="numeric"></label><label>Vidange à (h)<input id="h_${g}_vid" inputmode="numeric" placeholder="Seulement si l'analyse n'est pas bonne"></label><label>Si l'analyse est bonne, nouvelle analyse tous les (h)<input id="h_${g}_rep" inputmode="numeric" placeholder="Pas de nouvelle analyse"></label></fieldset>`).join('')}</div><button class="btn primary" data-act="saveH">Enregistrer</button></section>
+<section class="sec"><h2>Sauvegarde</h2><p id="bkinfo"></p><p class="mut sm" style="max-width:80ch">Un seul fichier Excel avec tout : machines, interventions, souches, gammes et listes. Rangez-le sur le réseau ou une clé USB. Un rappel s'affiche sur l'accueil après 7 jours sans sauvegarde.</p><div class="acts" style="margin-top:12px"><button class="btn primary" data-act="backup">Sauvegarder maintenant</button></div>
+<details class="fs" style="margin-top:16px"><summary>Restaurer une sauvegarde <span>remettre la GMAO comme dans un fichier de sauvegarde</span></summary><label class="drop" data-box="rest"><input type="file" class="vh" accept=".xlsx,.xls,.xlsm">Déposez ici un fichier GMAO-sauvegarde-….xlsx<span>ou cliquez pour le choisir · rien n'est modifié avant votre confirmation</span></label><div id="rest"></div></details></section>
+<section class="sec"><h2>Reprendre les données de PMI</h2><p>Déposez les fichiers Excel exportés de PMI tels quels, sans les convertir. Commencez par la liste du parc (machines), puis les interventions. Vous pouvez en déposer plusieurs à la fois.</p><ul class="sm mut" style="margin:8px 0 0;padding-left:20px;max-width:80ch"><li><b>Liste de toutes les interventions</b> avec une colonne Code parc : un seul fichier pour tout le parc.</li><li><b>Historique d'une seule machine</b> (sans colonne machine) : importez-le plutôt depuis la fiche de la machine, bouton « Importer l'historique PMI ».</li><li>Si l'export contient aussi les colonnes Détails, Commentaire, Cause, N° d'alarme, Sous-ensemble ou Pièce, elles sont reprises ; les lignes « … : OK / NOK » deviennent la gamme de contrôle.</li><li>Une ligne déjà présente (même code, même n°, ou même titre et mêmes dates) est mise à jour, jamais dupliquée.</li></ul>
+<label class="drop" data-box="imp"><input type="file" class="vh" multiple accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt">Déposez ici les fichiers Excel exportés de PMI<span>ou cliquez pour les choisir · .xlsx, .xls ou .csv</span></label><div id="imp"></div></section>
+<section class="sec"><h2>Exporter vers Excel</h2><p class="mut">Un fichier .xlsx par liste, avec filtres et dates au format français.</p><div class="acts" style="margin-top:12px"><button class="btn" data-act="exp" data-k="m">Machines</button><button class="btn" data-act="exp" data-k="i">Interventions</button><button class="btn" data-act="exp" data-k="p">Souches préventives</button><button class="btn" data-act="exp" data-k="g">Gammes types</button></div></section>
+<div id="dyn"></div>`}
+function fReg(){const bi=$('#bkinfo');if(bi)bi.textContent=bkTxt();LISTS.forEach(([k])=>{const t=$('#c_'+k);if(t&&!t.dataset.dirty&&document.activeElement!==t)t.value=(S.cfg[k]||[]).join('\n')});
+  const H=hcfg();['net','hai'].forEach(g=>['ana','vid','rep'].forEach(k=>{const e=$(`#h_${g}_${k}`);if(e&&!e.dataset.dirty&&document.activeElement!==e)e.value=+H[g][k]?H[g][k]:''}))}
+async function saveH(){const o={};['net','hai'].forEach(g=>{o[g]={};['ana','vid','rep'].forEach(k=>{o[g][k]=numv($(`#h_${g}_${k}`).value)||0})});try{await put('config','listes',{...S.cfg,huile:o});$$('[id^=h_]').forEach(e=>delete e.dataset.dirty);toast('Réglages des vidanges enregistrés')}catch(e){}}
+async function saveCfg(){const o={...S.cfg};LISTS.forEach(([k])=>{o[k]=uniq($('#c_'+k).value.split('\n').map(s=>s.trim()))});try{await put('config','listes',o);$$('[data-k]').forEach(t=>delete t.dataset.dirty);toast('Listes enregistrées')}catch(e){}}
+
+/* ---------- import / export Excel ---------- */
+function parseCSV(txt){
+  txt=txt.replace(/^﻿/,'');const first=txt.split(/\r?\n/)[0]||'';const sep=[';','\t',','].map(s=>[s,first.split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){row.push(f);f=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+const MCOL={code:['codeparc','code','codeduparc','codemachine','parc','reference','ref'],libelle:['libelleduparc','libelle','libelleparc','designation','designationduparc','nom','machine','libellemachine'],type:['type','typeparc','typedeparc','categorie'],garantie:['statut','statutgarantie','garantie'],statut:['etat','etatparc','etatmachine'],garantieDebut:['datededebutdelagarantie','debutgarantie','debutdegarantie'],garantieFin:['datedefindelagarantie','fingarantie','findegarantie'],serie:['numerodeserie','nserie','serie','noserie','numserie'],famille:['famille','famillemachine'],marque:['marque','constructeur','fabricant'],modele:['modele'],version:['version'],article:['codedelarticle','codearticle','article'],atelier:['codeduclient','atelier','codeatelier','secteur','nomatelier','codeclient'],emplacement:['emplacement','localisation','adressedelocalisation'],miseService:['miseenservice','datemiseenservice','datedemiseenservice'],prixAchat:['prixdachat','prixachat'],compteur:['nombredheuredefonctionnement','nombredheuresdefonctionnement','heuresdefonctionnement','compteur','nbhfonctionnement','compteurheures'],pieces:['nombredepiecesproduites','piecesproduites','nbpiecesproduites'],criticite:['criticite'],releve:['datedernierrelevehfonctnbrpiec','datedernierreleve'],libre:['libre1','libre2','libre3','libre4','libre5','libre6'],memo:['memo','memoparc','notes']};
+const ICOL={numero:['ninterv','nintervetat','ninterventionetat','nintervention','numerodintervention','numerointervention','numero','nointerv','interv'],titre:['titre','titreappel','titredelappel','objet'],machine:['codeparc','codeduparc','parc','codemachine','machine','libelleduparc','libelleparc','libelle'],etat:['etat','etatappel','etatintervention'],garantie:['statut','statutgarantie','garantie'],criticite:['criticite'],dateCreation:['datecreation','datedecreation','creele','dateenregistrement'],dateInterv:['dateintervention','datedintervention','dateinterv'],type:['typedepanne','typepanne','type'],famille:['famillemachine','famille'],tech:['traitepar','technicien','intervenant'],creePar:['utilisateur','enregistrepar','creepar'],contact:['nomcontact','contact','demandeur'],cause:['causedelapanne','cause','causepanne'],alarme:['ndalarme','nalarme','numerodalarme','alarme'],heuresFct:['nbhfonctionnement','nbheuresfonctionnement','nombredheuredefonctionnement','heuresdefonctionnement'],piecesProd:['nbpiecesproduites','nombredepiecesproduites','piecesproduites'],sousEns:['sousensembleconcerne','sousensemble'],piece:['piece','codepiece'],details:['details','detail','detailintervention','descriptif','controles','gamme'],travaux:['commentaire','commentaires','commentaire1','commentaire2','observations','remarques','travaux','travauxrealises','compterendu'],duree:['duree','temps','tempspasse','dureeintervention','heures'],arretH:['tempsdarret','dureearret','arret'],cout:['cout','coutpieces','montant']};
+const MULTI=new Set(['libre','details','travaux']);
+const IFUZ=[['numero',/^(n|no|num|numero)d?(interv|appel)/],['dateCreation',/^date.*creat/],['dateInterv',/^date.*interv/],['details',/^detail|^controle|^gamme/],['travaux',/^comment|^observ|^remarq|^travaux|^compterendu/],['machine',/codeparc|codeduparc|codemachine/],['titre',/^titre/],['etat',/^etat/],['cause',/^cause/],['tech',/traitepar|^technicien|^intervenant/],['contact',/contact|demandeur/],['arretH',/arret/],['duree',/^duree|^tempspasse/],['alarme',/alarme/],['sousEns',/sousensemble/],['type',/^typed?e?panne|^typeinterv/],['famille',/^famille/],['cout',/^cout/]];
+function mapCols(head,MAP,FZ){const used=new Set(),r={},done=new Set();const add=(k,i)=>{if(MULTI.has(k)){(r[k]=r[k]||[]).push(i);return true}if(used.has(k))return false;r[k]=i;used.add(k);return true};
+  head.forEach((h,i)=>{const n=norm(h);if(!n)return;for(const k in MAP){if(MAP[k].includes(n)&&add(k,i)){done.add(i);break}}});
+  if(FZ)head.forEach((h,i)=>{const n=norm(h);if(!n||done.has(i))return;for(const[k,re]of FZ){if(re.test(n)&&add(k,i)){done.add(i);break}}});
+  return r}
+const pdate=s=>{s=String(s||'').trim();let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s);if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad(+m[2])+'-'+pad(+m[1])}m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[0]:''};
+async function readFile(file){const buf=await file.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1252').decode(buf)}}
+const XURL=['./xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
+let xP=null;
+function loadX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(xP)return xP;const t=i=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=XURL[i];sc.onload=()=>window.XLSX?res(window.XLSX):rej(new Error('xlsx'));sc.onerror=()=>{sc.remove();i+1<XURL.length?t(i+1).then(res,rej):rej(new Error('xlsx'))};document.head.appendChild(sc)});xP=t(0).catch(e=>{xP=null;throw e});return xP}
+const isX=f=>/\.(xlsx|xlsm|xlsb|xls|ods)$/i.test(f.name);
+async function readRows(file){
+  if(isX(file)){const X=await loadX(),wb=X.read(await file.arrayBuffer(),{type:'array'});let best={name:'',rows:[]};
+    wb.SheetNames.forEach(n=>{const r=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});if(r.length>best.rows.length)best={name:n,rows:r}});return best}
+  return{name:'',rows:parseCSV(await readFile(file))};
+}
+const LBL={code:'Code parc',libelle:'Libellé',serie:'N° de série',famille:'Famille',marque:'Marque',modele:'Modèle',version:'Version',article:'Code article',atelier:'Atelier',emplacement:'Emplacement',miseService:'Mise en service',criticite:'Criticité',garantie:'Garantie',statut:'État (marche / arrêt)',garantieDebut:'Début de garantie',garantieFin:'Fin de garantie',prixAchat:"Prix d'achat",compteur:'Heures de fonctionnement',pieces:'Pièces produites',releve:'Dernier relevé',libre:'Champs libres (modèle, n° machine…)',memo:'Mémo',numero:"N° d'intervention",titre:'Titre',machine:'Machine',etat:'État',dateCreation:'Date de création',dateInterv:"Date d'intervention",tech:'Technicien',creePar:'Enregistrée par',contact:'Demandeur',cause:'Cause',alarme:"N° d'alarme",heuresFct:'Heures de fonctionnement',piecesProd:'Pièces produites',sousEns:'Sous-ensemble',piece:'Pièce',details:'Détails (contrôles OK / NOK)',travaux:'Commentaires',duree:'Temps passé',arretH:"Temps d'arrêt",cout:'Coût'};
+const lbl=(kind,k)=>k==='type'?(kind==='m'?'Type (MACHINE, APPAREIL…)':'Type de panne'):LBL[k]||k;
+function findHead(rows){let b={i:-1,s:0};for(let i=0;i<Math.min(rows.length,30);i++){const r=(rows[i]||[]).map(c=>String(c??'')),sc=Math.max(Object.keys(mapCols(r,ICOL)).length,Object.keys(mapCols(r,MCOL)).length);if(sc>b.s)b={i,s:sc}}return b.s>=2?b.i:-1}
+const xdate=v=>{if(v instanceof Date)return iso(v);if(typeof v==='number'&&v>1000&&v<100000){const d=new Date((Math.floor(v)-25569)*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}return pdate(v)};
+const mStat=v=>{const n=norm(v);return/^(marche|enmarche|enservice|service|actif|enproduction)$/.test(n)?'En service':/^(arret|arrete|arretee|alarret|horsservice|inactif|stop)$/.test(n)?'Réformée':/panne/.test(n)?'En panne':/reform|rebut/.test(n)?'Réformée':''};
+const gStat=v=>{const n=norm(v);return/^(ng|nongarantie|horsgarantie)$/.test(n)?'Non garantie':/^(sg|sousgarantie|garantie)$/.test(n)?'Sous garantie':/^(sc|souscontrat|contrat|contratdemaintenance)$/.test(n)?'Contrat de maintenance':''};
+const famGuess=(lib,type)=>/\bpresse\b/i.test(lib)?'Presse à injecter':/\brobot\b/i.test(lib)?'Robot':/\bcompresseur\b/i.test(lib)?'Compresseur':type?type.charAt(0).toUpperCase()+type.slice(1).toLowerCase():'';
+const brandGuess=lib=>{const m=/(?:presse|robot)\s+([A-Za-zÀ-ÿ-]+)/i.exec(lib||'');return m?m[1].toUpperCase():''};
+function libres(txt,x){const memo=new Set(String(x.memo||'').split('\n').filter(Boolean));String(txt||'').split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>{const m=/^([^:]{2,30}):\s*(.*)$/.exec(t);if(m&&/^model/.test(norm(m[1]))){if(m[2].trim())x.modele=m[2].trim();return}if(m&&!m[2].trim())return;memo.add(t)});x.memo=[...memo].join('\n')}
+function parseContent(txt){const o={gamme:[],text:'',redemarrage:null,conforme:null,chef:''},rest=[];
+  String(txt||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean).forEach(t=>{const l=t.replace(/^[-–•*·\s]+/,'').replace(/^o\s*(?=[A-ZÀ-Ý])/,'');let m;
+    if((m=/^(.*?red[ée]marrage.*?)\s*:\s*(oui|non)\b/i.exec(l))){o.redemarrage=/oui/i.test(m[2]);return}
+    if((m=/^(.*?conformes?.*?)\s*:\s*(oui|non)\b/i.exec(l))){o.conforme=/oui/i.test(m[2]);return}
+    if((m=/chef de poste\s*:\s*(.+)$/i.exec(l))){o.chef=m[1].trim();return}
+    if((m=/^(.+?)\s*:\s*(ok|nok|non ok|hs|nc|n\/a|na)\s*\.?$/i.exec(l))){const v=norm(m[2]);o.gamme.push({t:m[1].trim(),r:v==='ok'?'OK':/^(nok|nonok|hs|nc)$/.test(v)?'NOK':'NA'});return}
+    rest.push(t)});
+  o.text=rest.join('\n');return o}
+const ikey=(m,t,d)=>m+'|'+norm(t)+'|'+(d||'');
+async function parseFile(file){
+  let data;try{data=await readRows(file)}catch(e){return{file,err:isX(file)?"illisible : fichier protégé par un mot de passe, ou lecteur Excel non chargé (vérifiez la connexion)":'illisible : choisissez le fichier Excel exporté de PMI'}}
+  const rows=data.rows.filter(r=>Array.isArray(r)&&r.some(c=>String(c??'').trim())),h=findHead(rows);
+  if(h<0)return{file,err:'ligne des titres de colonnes introuvable (Titre, Code, Libellé, Etat…)'};
+  const head=rows[h].map(c=>String(c??'').trim()),mi=mapCols(head,ICOL,IFUZ),kind=mi.titre!=null?'i':'m',map=kind==='i'?mi:mapCols(head,MCOL);
+  if(kind==='m'&&map.code==null&&map.libelle==null)return{file,err:'colonne Code ou Libellé introuvable'};
+  return{file,sheet:data.name,kind,map,head,rows:rows.slice(h+1)};
+}
+async function onFiles(files,box,forcedM){
+  files=[...files];if(!files.length||!box)return;IMP=null;
+  box.innerHTML=`<div class="impbox">Lecture de ${files.length>1?files.length+' fichiers':'« '+esc(files[0].name)+' »'}${files.some(isX)&&!window.XLSX?', chargement du lecteur Excel':''}…</div>`;
+  const P=[];for(const f of files)P.push(await parseFile(f));
+  P.sort((a,b)=>(a.kind==='m'?0:1)-(b.kind==='m'?0:1));
+  const nm=Object.keys(S.m).length;
+  P.forEach(p=>{if(!p.err&&p.kind==='i'&&p.map.machine==null&&!forcedM&&!nm)p.err="pas de colonne machine : importez-le depuis la fiche de la machine concernée (bouton « Importer l'historique PMI »)"});
+  const ok=P.filter(p=>!p.err);ok.forEach((p,k)=>p.k=k);const total=ok.reduce((t,p)=>t+p.rows.length,0);
+  IMP={files:ok,forcedM,box};
+  const cols=p=>{const used=new Set(),L=[];Object.keys(p.map).forEach(k=>{const v=p.map[k],ix=Array.isArray(v)?v:[v];ix.forEach(i=>used.add(i));L.push(`<li>${esc(ix.map(i=>p.head[i]).join(', '))} → ${esc(lbl(p.kind,k))}</li>`)});const ign=p.head.filter((c,i)=>c&&!used.has(i));return`<ul>${L.join('')}</ul>${ign.length?`<p class="sm mut">Colonnes ignorées : ${esc(ign.join(', '))}</p>`:''}`};
+  box.innerHTML=`<div class="impbox">${P.map(p=>p.err?`<p class="late-t"><b>${esc(p.file.name)}</b> : ${esc(p.err)}.</p>`:`<div class="impf"><p><b>${esc(p.file.name)}</b>${p.sheet?` · feuille « ${esc(p.sheet)} »`:''} : ${p.rows.length} ligne${pl(p.rows.length)} de <b>${p.kind==='i'?'interventions':'machines'}</b>${forcedM&&p.kind==='i'?' pour <b>'+esc(mach(forcedM).libelle)+'</b>':''}.</p>${cols(p)}${p.kind==='i'&&p.map.machine==null&&!forcedM?`<label style="margin:10px 0;max-width:480px">Pas de colonne machine dans ce fichier : à quelle machine le rattacher ?<select id="impM${p.k}">${machineOpts('')}</select></label>`:''}${p.kind==='i'&&p.map.details==null&&p.map.travaux==null?'<p class="sm mut">Ce fichier ne contient que la liste : le détail de chaque intervention (contrôles, commentaires) n\'y est pas.</p>':''}</div>`).join('')}${ok.length?`<button class="btn primary" data-act="doImport" style="margin-top:12px">Importer ${ok.length>1?ok.length+' fichiers, ':''}${total} ligne${pl(total)}</button>`:''}</div>`;
+}
+const FREQ=[[/hebdo/,1,'s'],[/bimensuel/,2,'s'],[/quotidien|journalier/,1,'j'],[/bimestriel/,2,'m'],[/trimestriel/,3,'m'],[/semestriel/,6,'m'],[/mensuel/,1,'m'],[/annuel/,1,'a']];
+function planSugg(){
+  const have=new Set(Object.values(S.p).map(p=>p.machineId+'|'+norm(p.titre))),G={};
+  Object.values(S.i).forEach(x=>{if(!isPrev(x)||x.planId||x.etat==='annule'||!S.m[x.machineId])return;const t=norm(x.titre),f=FREQ.find(([re])=>re.test(t));if(!f)return;const k=x.machineId+'|'+t;if(have.has(k))return;(G[k]=G[k]||{f,L:[]}).L.push(x)});
+  return Object.values(G).map(({f,L})=>{const cl=L.filter(x=>x.etat==='cloture').sort(byDone),op=L.filter(isOpen).sort(byDue),last=cl[0],ref=last||op[0],wg=cl.find(x=>(x.gamme||[]).length),der=last?last.dateInterv||last.dateCreation:'';
+    return{machineId:ref.machineId,titre:ref.titre,type:ref.type||'PREVENTIF',freq:f[1],unite:f[2],derniere:der,prochaine:op.length?due(op[0]):der?addP(der,f[1],f[2]):today(),tech:ref.tech||'',actif:true,gamme:wg?tmpl(wg.gamme):[],ids:L.map(x=>x.id),nb:L.length}}).sort((a,b)=>mach(a.machineId).libelle.localeCompare(mach(b.machineId).libelle)||a.titre.localeCompare(b.titre));
+}
+function souCands(){
+  const G={};Object.values(S.i).forEach(x=>{if(!S.m[x.machineId]||!isPrev(x))return;const t=norm(x.titre),f=FREQ.find(([re])=>re.test(t));if(!f)return;const g=G[x.machineId+'|'+t]=G[x.machineId+'|'+t]||{f,o:[],c:'',s:0};
+    if(isOpen(x))g.o.push(x);else if(isSouche(x))g.s=1;else if(x.etat==='cloture'&&(x.dateCreation||'')>g.c)g.c=x.dateCreation||''});
+  return Object.values(G).filter(g=>!g.s&&g.o.length).map(g=>{const o=g.o.sort((a,b)=>(a.dateCreation||'').localeCompare(b.dateCreation||''))[0],dc=o.dateCreation||'';return dc&&((g.c&&dc<g.c)||addP(dc,2*g.f[1],g.f[2])<today())?o:null}).filter(Boolean).sort((a,b)=>mach(a.machineId).libelle.localeCompare(mach(b.machineId).libelle)||a.titre.localeCompare(b.titre));
+}
+async function souAsk(ids,pick){
+  ids=ids.filter(id=>S.i[id]&&!isSouche(S.i[id]));if(!ids.length)return;
+  const li=id=>{const x=S.i[id];return`<li><label class="chk"><input type="checkbox" id="sc_${esc(id)}" checked><span><b>${esc(x.titre)}</b><br><span class="mut sm">${esc(mach(x.machineId).libelle)} · ${numL(x)?esc(numL(x))+' · ':''}créée le ${fr(x.dateCreation)}</span></span></label></li>`};
+  const r=await ask(pick?'Souches PMI à confirmer':`${ids.length>1?ids.length+' souches':'Souche'} PMI`,"Une souche est le modèle à partir duquel vous génériez le préventif dans PMI. Ici, c'est la souche préventive (onglet Préventif) qui joue ce rôle : l'ancienne souche PMI y est rattachée et ne compte plus comme intervention en retard. Réversible depuis la fiche de l'intervention.",pick?'Marquer comme souches':'Confirmer',false,pick?`<ul class="sclist">${ids.map(li).join('')}</ul>`:'');
+  if(!r)return;if(pick)ids=ids.filter(id=>r['sc_'+id]);if(!ids.length)return;
+  let n=0,np=0,nf=0;const done={};
+  for(const id of ids){const x={...S.i[id]},t=norm(x.titre);
+    let p=x.planId&&S.p[x.planId]?{...S.p[x.planId]}:null;
+    if(!p){const f=Object.values(S.p).find(q=>q.machineId===x.machineId&&norm(q.titre)===t);if(f)p={...f}}
+    if(p&&done[p.id])p={...done[p.id]};
+    if(!p){const f=FREQ.find(([re])=>re.test(t))||[0,1,'m'];p={id:uid(),machineId:x.machineId,titre:x.titre,type:x.type||'PREVENTIF',freq:f[1],unite:f[2],derniere:'',prochaine:'',tech:x.tech||'',actif:true,gamme:[]};np++}
+    const last=Object.values(S.i).filter(y=>y.id!==id&&y.etat==='cloture'&&y.machineId===x.machineId&&(y.planId===p.id||norm(y.titre)===t)).map(y=>y.dateInterv||y.dateCreation||'').sort().pop()||'';
+    const g=tmpl(x.gamme);if(!pItems(p).length&&g.length)p.gamme=g;if(!p.tech&&x.tech)p.tech=x.tech;
+    if(last&&last>(p.derniere||'')){p.derniere=last;p.prochaine=addP(last,+p.freq||1,p.unite||'m')}
+    if(!p.derniere&&(!p.prochaine||p.prochaine<=(x.dateCreation||'')))p.prochaine='';
+    if(!p.prochaine)nf++;
+    try{await put('plans',p.id,p);done[p.id]=p;x.etat='souche';x.planId=p.id;await put('interventions',id,x);n++}catch(e){break}}
+  sel.clear();refresh();
+  toast(`${n} souche${pl(n)} rattachée${pl(n)} ${n>1?'à leurs souches préventives':'à sa souche préventive'}${np?` · ${np} souche${pl(np)} créée${pl(np)}`:''}${nf?` · ${nf} date${pl(nf)} à fixer dans l'onglet Préventif`:''}`,5000);
+}
+async function syncPlans(){let n=0;for(const p of Object.values(S.p)){const last=Object.values(S.i).filter(x=>x.planId===p.id&&x.etat==='cloture').map(x=>x.dateInterv||x.dateCreation||'').sort().pop();
+  if(last&&last>(p.derniere||'')){try{await put('plans',p.id,p.cpt?{...p,derniere:last}:{...p,derniere:last,prochaine:addP(last,+p.freq||1,p.unite||'m')});n++}catch(e){break}}}return n}
+async function mkPlans(){
+  const L=planSugg();if(!L.length)return;
+  if(!(await ask(`Créer ${L.length} souche${pl(L.length)} préventive${pl(L.length)} ?`,'Repérées dans l\'historique : préventifs récurrents sans souche.',`Créer ${L.length>1?'les':'la'} souche${pl(L.length)}`,false,`<ul class="sm" style="max-height:280px;overflow:auto;padding-left:18px">${L.map(p=>`<li><b>${esc(p.titre)}</b> · ${esc(mach(p.machineId).libelle)} · ${esc(per(p.freq,p.unite).toLowerCase())} · prochaine le ${fr(p.prochaine)}</li>`).join('')}</ul><p class="sm mut">Fréquence lue dans le titre (hebdomadaire, mensuel, trimestriel…). Les interventions existantes sont rattachées à leur souche ; vous pourrez ajuster chaque souche ensuite.</p>`)))return;
+  let n=0;toast('Création des souches…',8000);
+  for(const s0 of L){const{ids,nb,...p}=s0,id=uid();try{await put('plans',id,p);for(const iid of ids){if(S.i[iid])await put('interventions',iid,{...S.i[iid],planId:id})}n++}catch(e){break}}
+  toast(`${n} souche${pl(n)} préventive${pl(n)} créée${pl(n)}`);
+}
+async function doImport(){
+  if(!IMP)return;const{files,forcedM,box}=IMP;
+  for(const p of files)if(p.kind==='i'&&p.map.machine==null&&!forcedM){const sl=$('#impM'+p.k,box);p.fm=sl?sl.value:'';if(!p.fm){toast('Choisissez la machine pour '+p.file.name);sl&&sl.focus();return}}
+  IMP=null;
+  const byCode={},byNum={},byKey={},planBy={};
+  Object.values(S.m).forEach(m=>{byCode[norm(m.code)]=m;if(!byCode[norm(m.libelle)])byCode[norm(m.libelle)]=m});
+  Object.values(S.i).forEach(x=>{if(x.numero)byNum[x.numero]=x;const k=ikey(x.machineId,x.titre,x.dateCreation);(byKey[k]=byKey[k]||[]).push(x)});
+  Object.values(S.p).forEach(p=>{planBy[p.machineId+'|'+norm(p.titre)]=p.id});
+  const total=files.reduce((t,p)=>t+p.rows.length,0);let n=0,created=0,upd=0,skip=0,done=0;
+  try{for(const p of files){
+    const map=p.map,raw=(r,k)=>{const v=map[k];return v==null?'':Array.isArray(v)?v.map(i=>String(r[i]??'').trim()).filter(Boolean).join('\n'):r[v]},g=(r,k)=>String(raw(r,k)??'').trim(),fixed=S.m[forcedM||p.fm]||null;
+    const dk=r=>xdate(raw(r,'dateCreation'))||xdate(raw(r,'dateInterv'))||'',rows=p.kind==='i'&&map.numero==null?[...p.rows].sort((a,b)=>dk(a).localeCompare(dk(b))||(xdate(raw(a,'dateInterv'))||'').localeCompare(xdate(raw(b,'dateInterv'))||'')):p.rows;
+    for(const r of rows){done++;
+      if(p.kind==='m'){
+        const code=g(r,'code')||g(r,'libelle'),lib=g(r,'libelle'),typ=g(r,'type');
+        if(!code||!/[a-z0-9]/i.test(code)||(map.libelle!=null&&!lib&&!typ)){skip++;continue}
+        const ex=byCode[norm(code)],x={...(ex||{})};delete x.id;
+        ['code','libelle','serie','famille','marque','modele','version','article','atelier','emplacement','criticite'].forEach(k=>{const v=g(r,k);if(v)x[k]=v});
+        ['statut','garantie'].forEach(k=>{const v=g(r,k);if(!v)return;const st=mStat(v),gg=gStat(v);if(st)x.statut=st;else if(gg)x.garantie=gg});
+        if(!STATM.includes(x.statut))x.statut='En service';
+        ['miseService','garantieDebut','garantieFin','releve'].forEach(k=>{const d=xdate(raw(r,k));if(d)x[k]=d});
+        ['compteur','pieces','prixAchat'].forEach(k=>{const v=parseFloat(String(raw(r,k)??'').replace(',','.'));if(v>0)x[k]=v});
+        if(map.libre)libres(g(r,'libre'),x);
+        x.code=x.code||code;x.libelle=x.libelle||code;if(typ)x.type=typ;
+        if(!x.famille)x.famille=famGuess(x.libelle,typ);if(!x.marque){const bg=brandGuess(x.libelle);if(bg)x.marque=bg}
+        const id=ex?ex.id:uid();if(ex)upd++;await put('machines',id,x);byCode[norm(x.code)]={...x,id};
+      }else{
+        const mk=fixed?fixed.code:g(r,'machine'),titre=g(r,'titre');if(!titre||!mk){skip++;continue}
+        let m=fixed||byCode[norm(mk)];
+        if(!m){const id=uid();m={code:mk,libelle:mk,statut:'En service',id};await put('machines',id,{code:mk,libelle:mk,statut:'En service'});byCode[norm(mk)]=m;created++}
+        const num=parseInt(g(r,'numero'))||0,dc=xdate(raw(r,'dateCreation')),di=xdate(raw(r,'dateInterv'));
+        let ex=num?byNum[num]:null;
+        if(!ex){const L=byKey[ikey(m.id,titre,dc)];if(L&&L.length){let j=L.findIndex(y=>(y.dateInterv||'')===di);if(j<0)j=L.findIndex(y=>!y.dateInterv);if(j>=0)ex=L.splice(j,1)[0]}}
+        const ev=g(r,'etat'),icon=/[\\\/]|\.(gif|png|bmp|ico|jpe?g)$/i.test(ev),e=norm(icon?ev.split(/[\\\/]/).pop():ev),x={...(ex||{})};delete x.id;
+        const et=icon?(/valid|ferm|clos/.test(e)?'cloture':di?'cloture':'ouvert'):/annul/.test(e)?'annule':/ferm|clot|termin|realis|solde|valid/.test(e)?'cloture':/ouv|cours|attente/.test(e)?'ouvert':di?'cloture':'ouvert';
+        Object.assign(x,{titre,machineId:m.id,numero:num||(ex&&ex.numero)||nextNum(),etat:ex&&ex.etat==='souche'&&et==='ouvert'?'souche':et});
+        if(dc){x.dateCreation=dc;x.echeance=x.echeance||dc}if(di)x.dateInterv=di;
+        ['type','tech','contact','famille','cause','alarme','sousEns','piece','creePar'].forEach(k=>{const v=g(r,k);if(v)x[k]=v});
+        const cr=g(r,'criticite');if(cr)x.criticite=CRIT.find(c=>norm(c)===norm(cr))||cr;
+        const gv=g(r,'garantie');if(gv)x.garantie=gStat(gv)||gv;
+        ['duree','arretH','cout','heuresFct','piecesProd'].forEach(k=>{const t=g(r,k);if(t!==''){const v=parseFloat(t.replace(',','.'));if(!isNaN(v))x[k]=v}});
+        const det=g(r,'details'),com=g(r,'travaux');
+        if(det||com){const cd=parseContent(det),cc=parseContent(com),gm=[...cd.gamme,...cc.gamme];if(gm.length)x.gamme=gm;if(cd.text)x.description=cd.text;if(cc.text)x.travaux=cc.text;[cd,cc].forEach(c=>{if(c.redemarrage!=null)x.redemarrage=c.redemarrage;if(c.conforme!=null)x.conforme=c.conforme;if(c.chef)x.chefPoste=c.chef})}
+        if(x.etat==='cloture'){if(!x.dateInterv)x.dateInterv=x.dateCreation||today();x.clotureLe=x.clotureLe||x.dateInterv}
+        x.dateCreation=x.dateCreation||x.dateInterv||today();x.echeance=x.echeance||x.dateCreation;x.criticite=x.criticite||'Moyenne';x.garantie=x.garantie||m.garantie||'Non garantie';x.famille=x.famille||m.famille||'';x.gamme=x.gamme||[];
+        if(!x.planId){let pid=planBy[m.id+'|'+norm(titre)];if(!pid&&fw(titre)){const c=Object.values(S.p).filter(q=>q.machineId===m.id&&fw(q.titre)===fw(titre));if(c.length===1)pid=c[0].id}if(pid)x.planId=pid}
+        const id=ex?ex.id:uid();if(ex)upd++;x._act=ex?'Mise à jour par import PMI':'Importée de PMI';await put('interventions',id,x);delete x._act;if(x.numero)byNum[x.numero]={...x,id};
+      }
+      n++;if(n%10===0)box.innerHTML=`<div class="impbox">Import en cours… ${done} / ${total}</div>`;
+    }}
+  }catch(e){box.innerHTML=`<div class="impbox late-t">Import interrompu après ${n} ligne${pl(n)}. Relancez-le : les lignes déjà importées seront mises à jour, pas dupliquées.</div>`;return}
+  await new Promise(r=>setTimeout(r,400));
+  const ns=await syncPlans();
+  const sg=planSugg().length;
+  box.innerHTML=`<div class="impbox"><b>${n} ligne${pl(n)} importée${pl(n)}</b>${upd?`, dont ${upd} déjà présente${pl(upd)} et mise${pl(upd)} à jour`:''}.${skip?` ${skip} ligne${pl(skip)} vide${pl(skip)} ou incomplète${pl(skip)} ignorée${pl(skip)}.`:''}${created?` ${created} machine${pl(created)} inconnue${pl(created)} créée${pl(created)} à compléter.`:''}${ns?` Date${pl(ns)} de ${ns} souche${pl(ns)} préventive${pl(ns)} mise${pl(ns)} à jour d'après l'historique.`:''}${(k=>k?`<p style="margin-top:10px">${k} appel${pl(k)} ouvert${pl(k)} ressemble${k>1?'nt':''} à des souches PMI (modèles de préventif).</p><button class="btn${sg?'':' primary'}" data-act="souChk" style="margin-top:8px">Vérifier les souches</button>`:'')(souCands().length)}${sg?`<p style="margin-top:10px">${sg} préventif${pl(sg)} récurrent${pl(sg)} sans souche repéré${pl(sg)} dans l'historique.</p><button class="btn primary" data-act="mkPlans" style="margin-top:8px">Créer ${sg>1?'les':'la'} souche${pl(sg)} préventive${pl(sg)}</button>`:''}</div>`;
+  $$('.drop input[type=file]').forEach(i=>{i.value=''});
+}
+const xd=s=>{if(!s)return'';const d=pd(s);d.setHours(12);return d};
+function xRows(k){
+  let rows,name,sheet;
+  if(k==='m'){name='machines';sheet='Machines';rows=[['Code parc','Libellé','N° série','Famille','Marque','Modèle','Atelier','Emplacement','Mise en service','Criticité','Statut','Compteur (h)','Relevé le','Heures dernière vidange','Date dernière vidange','Analyse d\'huile','Contact SAV','Mémo'],...msorted().map(m=>[m.code,m.libelle,m.serie,m.famille,m.marque,m.modele,m.atelier,m.emplacement,xd(m.miseService),m.criticite,m.statut,m.compteur,xd(m.releve),m.vidH,xd(m.vidD),m.anaR?(m.anaR==='NOK'?'Pas bonne':'Bonne')+(m.anaH!=null?' à '+m.anaH+' h':''):'',m.sav,m.memo])]}
+  else if(k==='p'){name='souches-preventives';sheet='Souches préventives';rows=[['Souche','Code parc','Machine','Type','Périodicité','Dernière fois','Prochaine','Technicien','Actif','Gamme'],...Object.values(S.p).map(p=>[p.titre,mach(p.machineId).code,mach(p.machineId).libelle,p.type,p.cpt?pfreq(p)+' : '+cptRule(p):per(+p.freq||1,p.unite),xd(p.derniere),xd(p.prochaine),p.tech,p.actif===false?'non':'oui',pItems(p).map(g=>g.k==='h'?'['+g.t+']':(g.s?'  - ':'')+g.t).join(' | ')])]}
+  else if(k==='g'){name='gammes';sheet='Gammes types';rows=[['Gamme type','Points de contrôle','Souches','Liste de contrôle'],...Object.values(S.g).sort((a,b)=>String(a.nom||'').localeCompare(String(b.nom||''))).map(g=>[g.nom,nPts(g.items),Object.values(S.p).filter(p=>p.gammeId===g.id).length,tmpl(g.items).map(x=>x.k==='h'?'['+x.t+']':(x.s?'  - ':'')+x.t).join(' | ')])]}
+  else{name='interventions';sheet='Interventions';rows=[['N°','Code parc','Machine','Titre','Type de panne','Etat','Date création','Date prévue','Date intervention','Traité par','Demandeur','Criticité','Cause','Temps passé (h)','Arrêt (h)','Coût pièces (€)','Travaux','Contrôles','Créée par','Clôturée par','Dernière modification'],...Object.values(S.i).sort((a,b)=>(+b.numero||0)-(+a.numero||0)||(b.dateCreation||'').localeCompare(a.dateCreation||'')).map(x=>[x.numero,mach(x.machineId).code,mach(x.machineId).libelle,x.titre,x.type,{ouvert:'Ouvert',encours:'Ouvert',cloture:'Fermé',annule:'Annulé',souche:'Souche'}[x.etat]||x.etat,xd(x.dateCreation),xd(x.echeance),xd(x.dateInterv),x.tech,x.contact,x.criticite,x.cause,x.duree,x.arretH,x.cout,x.travaux,gExport(x.gamme),x.creePar,x.cloturePar,x.modifPar?x.modifPar+' le '+frT(x.modifLe):''])]}
+  return{name,sheet,rows:rows.map(r=>r.map(v=>v==null?'':typeof v==='string'&&v.length>32000?v.slice(0,32000)+'…':v))}}
+function xSheet(X,rows){const ws=X.utils.aoa_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy'});
+  ws['!cols']=rows[0].map((h,i)=>({wch:Math.min(48,Math.max(...rows.slice(0,400).map(r=>r[i] instanceof Date?10:String(r[i]??'').length))+2)}));ws['!autofilter']={ref:ws['!ref']};return ws}
+async function exportX(k){const{rows,name,sheet}=xRows(k);
+  if(dl){try{const X=await loadX(),wb=X.utils.book_new();X.utils.book_append_sheet(wb,xSheet(X,rows),sheet);
+      await dl.save({filename:name+'.xlsx',data:X.write(wb,{type:'array',bookType:'xlsx'})});toast('Fichier '+name+'.xlsx enregistré');return}
+    catch(e){if(e&&e.code==='declined')return;if(e&&e.code&&e.code!=='unavailable'){toast("L'export a échoué, réessayez dans un instant.");return}}}
+  const tsv=rows.map(r=>r.map(v=>v instanceof Date?fr(iso(v)):String(v).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);toast('Tableau copié : ouvrez Excel et collez (Ctrl+V)',4000)}catch(e){toast("L'export n'est pas disponible dans cette vue")}
+}
+
+/* ---------- sauvegarde et restauration ---------- */
+const BKC={machines:'m',interventions:'i',plans:'p',gammes:'g'};
+const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v??null);
+const bare=o=>{const b={...o};delete b.id;return b};
+const cfgDoc=()=>S.cfgRaw||bare(S.cfg);
+const bkAge=()=>S.bk&&S.bk.le?Math.max(0,days(String(S.bk.le).slice(0,10),today())):null;
+const bkTxt=()=>{const a=bkAge();return S.bk&&S.bk.le?`Dernière sauvegarde le ${frT(S.bk.le)}${S.bk.par?' par '+S.bk.par:''} (${a===0?"aujourd'hui":a===1?'hier':'il y a '+a+' jours'}).`:S.bkOk?"Aucune sauvegarde pour l'instant.":''};
+async function backup(){
+  if(!S.loaded){toast('Patientez : les données arrivent');return false}
+  if(!dl){toast("La sauvegarde n'est pas disponible dans cette vue : ouvrez la GMAO sur le PC.",4000);return false}
+  const le=nowS(),par=ME||'',nb={m:Object.keys(S.m).length,i:Object.keys(S.i).length,p:Object.keys(S.p).length,g:Object.keys(S.g).length},name=`GMAO-sauvegarde-${le.slice(0,10)}.xlsx`;
+  try{const X=await loadX(),wb=X.utils.book_new();
+    const info=[['Sauvegarde de la GMAO'],[],['Date',frT(le)],['Faite par',par||'—'],['Machines',nb.m],['Interventions',nb.i],['Souches préventives',nb.p],['Gammes types',nb.g],[],['Pour restaurer : GMAO, Réglages, Sauvegarde, « Restaurer une sauvegarde », puis choisir ce fichier.'],['La feuille masquée « Données » contient le détail complet : ne la modifiez pas.']];
+    const wi=X.utils.aoa_to_sheet(info);wi['!cols']=[{wch:22},{wch:44}];X.utils.book_append_sheet(wb,wi,'Lisez-moi');
+    ['m','i','p','g'].forEach(k=>{const r=xRows(k);X.utils.book_append_sheet(wb,xSheet(X,r.rows),r.sheet)});
+    const D=[['collection','id','données'],['_meta','sauvegarde',JSON.stringify({le,par,nb,v:1})]],add=(c,id,d)=>{const j=JSON.stringify(d),P=[];for(let i=0;i<j.length;i+=30000)P.push(j.slice(i,i+30000));D.push([c,id,...P])};
+    add('config','listes',cfgDoc());Object.entries(BKC).forEach(([c,k])=>Object.values(S[k]).forEach(d=>add(c,d.id,bare(d))));
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(D),'Données');
+    wb.Workbook={Sheets:wb.SheetNames.map(n=>({name:n,Hidden:n==='Données'?1:0}))};
+    await dl.save({filename:name,data:X.write(wb,{type:'array',bookType:'xlsx'})})}
+  catch(e){if(e&&e.code==='declined')return false;toast('La sauvegarde a échoué, réessayez dans un instant.');return false}
+  try{await put('config','sauvegarde',{le,par,nb,fichier:name})}catch(e){}
+  toast(`Sauvegarde enregistrée : ${name}. Rangez-la sur le réseau ou une clé USB.`,5000);return true}
+let RST=null;
+const rLab=(c,d)=>!d?'':c==='machines'?d.libelle||d.code:c==='interventions'?(d.numero?'N° '+d.numero+' ':'')+(d.titre||''):c==='plans'?d.titre:c==='gammes'?d.nom:'Listes de choix';
+async function onRestFile(f){const box=$('#rest');$$('.drop[data-box=rest] input').forEach(i=>{i.value=''});if(!box||!f)return;RST=null;box.innerHTML='<div class="impbox">Lecture du fichier…</div>';
+  let rows=null;try{const X=await loadX(),wb=X.read(await f.arrayBuffer(),{type:'array'}),n=wb.SheetNames.find(n=>norm(n).startsWith('donnees'));if(n)rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}
+  catch(e){box.innerHTML='<div class="impbox late-t">Fichier illisible : choisissez le fichier de sauvegarde lui-même (GMAO-sauvegarde-….xlsx).</div>';return}
+  let meta=null;const docs=[];(rows||[]).slice(1).forEach(r=>{const c=String(r[0]??'').trim(),id=String(r[1]??'').trim(),j=r.slice(2).map(v=>String(v??'')).join('');if(!c||!id||!j)return;
+    try{const d=JSON.parse(j);if(!d||typeof d!=='object'||Array.isArray(d))return;if(c==='_meta')meta=d;else if(BKC[c]||(c==='config'&&id==='listes'))docs.push({c,id,d})}catch(e){}});
+  if(!docs.length){box.innerHTML="<div class=\"impbox late-t\">Ce fichier n'est pas une sauvegarde de la GMAO : la feuille « Données » est introuvable ou vide. Choisissez un fichier GMAO-sauvegarde-….xlsx.</div>";return}
+  const now=(c,id)=>c==='config'?cfgDoc():S[BKC[c]][id]?bare(S[BKC[c]][id]):null,mod=[],back=[];
+  docs.forEach(o=>{const x=now(o.c,o.id);if(!x)back.push(o);else if(stab(x)!==stab(o.d))mod.push(o)});
+  const inB=new Set(docs.map(o=>o.c+'/'+o.id)),nw=[];Object.entries(BKC).forEach(([c,k])=>Object.values(S[k]).forEach(d=>{if(!inB.has(c+'/'+d.id))nw.push({c,id:d.id,d:bare(d)})}));
+  RST={docs,mod,back,nw,meta};const cnt=c=>docs.filter(o=>o.c===c).length,ex=L=>' : '+esc(L.slice(0,5).map(o=>rLab(o.c,o.d)).filter(Boolean).join(', '))+(L.length>5?'…':'');
+  box.innerHTML=`<div class="impbox"><p><b>Sauvegarde du ${meta&&meta.le?esc(frT(meta.le)):'(date inconnue)'}</b>${meta&&meta.par?' par '+esc(meta.par):''} : ${cnt('machines')} machines, ${cnt('interventions')} interventions, ${cnt('plans')} souches, ${cnt('gammes')} gammes types.</p>${!mod.length&&!back.length&&!nw.length?'<p>La GMAO est identique à cette sauvegarde : rien à restaurer.</p>':`<ul>${mod.length?`<li><b>${mod.length}</b> fiche${pl(mod.length)} modifiée${pl(mod.length)} depuis : ${mod.length>1?'elles reviendront':'elle reviendra'} comme dans la sauvegarde${ex(mod)}</li>`:''}${back.length?`<li><b>${back.length}</b> fiche${pl(back.length)} supprimée${pl(back.length)} depuis : ${back.length>1?'elles seront recréées':'elle sera recréée'}${ex(back)}</li>`:''}${nw.length?`<li><b>${nw.length}</b> fiche${pl(nw.length)} créée${pl(nw.length)} après la sauvegarde${ex(nw)}. ${nw.length>1?'Elles sont gardées':'Elle est gardée'}, sauf si vous cochez : <label class="chk"><input type="checkbox" id="r_del"><span>les supprimer aussi</span></label></li>`:''}</ul>${dl&&(Object.keys(S.m).length||Object.keys(S.i).length)?'<label class="chk" style="margin-top:8px"><input type="checkbox" id="r_bk" checked><span>Sauvegarder d\'abord l\'état actuel (conseillé)</span></label>':''}<p style="margin-top:12px"><button class="btn dangerf" data-act="doRest">Restaurer cette sauvegarde</button></p>`}</div>`}
+async function rawW(c,id,d){if(ro)throw new Error('ro');
+  if(!db){if(c==='config'){S.cfgRaw=d;S.cfg={...DEF,...d}}else{const k=BKC[c],o={...S[k]};if(d)o[id]={...d,id};else delete o[id];S[k]=o}refresh();return}
+  const ref=c==='config'?db.collection('config').doc(id):db.collection(c).doc(id);let err;
+  for(const w of [0,1000,3000,6000]){if(w)await new Promise(r=>setTimeout(r,w));try{await(d?ref.set(d):ref.delete());return}catch(e){err=e}}throw err}
+async function doRest(){const R=RST;if(!R)return;if(ro){toast('Accès en lecture seule : restauration impossible');return}
+  const del=!!($('#r_del')||{}).checked,bk=!!($('#r_bk')||{}).checked,W=[...R.mod,...R.back],X=del?R.nw:[];
+  if(!W.length&&!X.length){toast('Rien à restaurer : cochez « les supprimer aussi » pour retirer les fiches créées depuis.',4000);return}
+  const when=R.meta&&R.meta.le?frT(R.meta.le):'la date de la sauvegarde';
+  if(!(await ask('Restaurer la sauvegarde ?',`${W.length} fiche${pl(W.length)} ${W.length>1?'reviendront':'reviendra'} à ${W.length>1?'leur':'son'} état du ${when}${X.length?`, ${X.length} fiche${pl(X.length)} créée${pl(X.length)} depuis ${X.length>1?'seront supprimées':'sera supprimée'}`:''}. Les modifications faites depuis sur ces fiches seront perdues.`,'Restaurer',true)))return;
+  if(bk&&!(await backup())&&!(await ask("L'état actuel n'a pas été sauvegardé","Restaurer quand même, sans sauvegarde de l'état actuel ?",'Restaurer quand même',true)))return;
+  RST=null;const box=$('#rest'),tot=W.length+X.length;let n=0;const prog=()=>{if(box)box.innerHTML=`<div class="impbox">Restauration en cours… ${n} / ${tot}. Gardez cette page ouverte.</div>`};prog();
+  try{for(const o of W){await rawW(o.c,o.id,o.d);n++;if(n%5===0)prog()}for(const o of X){await rawW(o.c,o.id,null);n++;if(n%5===0)prog()}}
+  catch(e){if(box)box.innerHTML=`<div class="impbox late-t">Restauration interrompue après ${n} fiche${pl(n)} sur ${tot}. Vérifiez la connexion et redéposez le même fichier : seules les fiches encore différentes seront réécrites.</div>`;return}
+  if(box)box.innerHTML=`<div class="impbox"><b>Restauration terminée</b> : ${n} fiche${pl(n)} remise${pl(n)} comme le ${esc(when)}.</div>`;toast('Sauvegarde restaurée')}
+
+/* ---------- panneau latéral ---------- */
+function openD(html){const d=$('#drawer');d.innerHTML=`<div class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dtitle">${html}</div>`;d.hidden=false;dirty=false;document.body.style.overflow='hidden'}
+async function closeD(force){if(!force&&dirty&&!(await ask('Fermer sans enregistrer ?','Les modifications de cette fiche seront perdues.','Fermer sans enregistrer',true)))return;const d=$('#drawer');d.hidden=true;d.innerHTML='';cur=null;dirty=false;document.body.style.overflow=''}
+const fv=k=>{const e=$('#f_'+k);return!e?undefined:e.type==='checkbox'?e.checked:e.value.trim()};
+const dhead=(sup,title,sub,right)=>`<div class="dhead"><div class="dt"><span class="mut sm">${sup}</span><h2 id="dtitle">${title}</h2>${sub?`<p class="mut sm">${sub}</p>`:''}</div>${right||''}<button class="btn icon" data-act="closeD" aria-label="Fermer">${IC.x}</button></div>`;
+const machineOpts=v=>'<option value="">Choisir une machine…</option>'+msorted().filter(m=>live(m)||m.id===v).map(m=>`<option value="${esc(m.id)}"${m.id===v?' selected':''}>${esc(m.code)} · ${esc(m.libelle)}</option>`).join('');
+const dlist=(id,a)=>`<datalist id="${id}">${a.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+
+function openInter(id,o={}){
+  const ex=id&&S.i[id];
+  const x=ex?{...ex}:{etat:'ouvert',dateCreation:today(),echeance:today(),type:'',criticite:'Moyenne',garantie:'Non garantie',gamme:[],machineId:o.m||''};
+  cur={kind:'i',id:ex?id:null,x,g:(x.gamme||[]).map(g=>({...gi(g)}))};
+  const sou=isSouche(x),closed=x.etat==='cloture'||x.etat==='annule'||sou,p=x.planId&&S.p[x.planId],m=S.m[x.machineId];
+  const inp=(k,l,t='text',extra='')=>`<label${extra}>${l}<input id="f_${k}" type="${t}" value="${esc(x[k]??'')}"${t==='number'?' inputmode="decimal" step="any" min="0"':''}></label>`;
+  openD(dhead(ex?`Intervention ${esc(numL(x))}${m?' · '+esc(m.libelle):''}`:'Nouvelle intervention',esc(x.titre||'Déclarer une intervention'),ex?`Créée le ${fr(x.dateCreation)}${x.creePar?' par '+esc(x.creePar):''}${x.etat==='cloture'?' · fermée le '+fr(x.clotureLe||x.dateInterv)+(x.cloturePar?' par '+esc(x.cloturePar):''):''}${x.etat==='annule'?' · annulée':''}${p?' · souche « '+esc(p.titre)+' »':''}`:'',ex?etatPill(x):'')+`
+  <div class="dbody">${sou?`<div class="note"><p><b>Ancienne souche PMI</b>${p?`, rattachée à la souche préventive « ${esc(p.titre)} »`:''}. Elle ne compte ni comme intervention à faire, ni dans l'historique. C'est la souche préventive (onglet Préventif) qui crée les interventions.</p></div>`:''}<fieldset><legend>Appel</legend><div class="g2">
+    <label class="full">Machine<select id="f_machineId">${machineOpts(x.machineId)}</select></label>
+    <label class="full">Titre de l'appel<input id="f_titre" value="${esc(x.titre||'')}" placeholder="Ex. Fuite sur le vérin de fermeture" list="dl_titres" autocomplete="off"></label>
+    <label>Type de panne<select id="f_type">${opts(types(),x.type,'—')}</select></label>
+    <label>Criticité<select id="f_criticite">${opts(CRIT,x.criticite)}</select></label>
+    <label>Technicien<input id="f_tech" list="dl_tech" value="${esc(x.tech||'')}" autocomplete="off"></label>
+    ${inp('contact','Demandeur')}${inp('dateCreation','Créée le','date')}${inp('echeance','À faire pour le','date')}
+    <label>Garantie<select id="f_garantie">${opts(GAR,x.garantie)}</select></label>
+    <label class="chk"><input type="checkbox" id="f_arret"${x.arret?' checked':''}>Machine à l'arrêt</label>
+  </div></fieldset>
+  <details class="fs"${isPrev(x)&&!x.description&&!x.cause?'':' open'}><summary>Diagnostic <span>panne, cause, pièce</span></summary><div class="g2">
+    <label class="full">Description du problème<textarea id="f_description" rows="2">${esc(x.description||'')}</textarea></label>
+    <label>Cause<select id="f_cause">${opts(S.cfg.causes||[],x.cause,'—')}</select></label>
+    ${inp('alarme',"N° d'alarme")}${inp('sousEns','Sous-ensemble concerné')}${inp('piece','Pièce')}${inp('heuresFct','Heures de fonctionnement','number')}${inp('piecesProd','Pièces produites','number')}
+  </div></details>
+  <fieldset id="fsT"><legend>Travaux et contrôles</legend>
+    <div class="ghead"><span class="mut sm" id="gcount"></span><button type="button" class="btn s" data-act="gAll">${IC.ok}Tout est bon</button></div>
+    <div id="gl"></div>
+    <div class="gadd"><input id="f_gnew" placeholder="Ajouter un point de contrôle" aria-label="Nouveau point de contrôle"><button type="button" class="btn s" data-act="gAdd">Ajouter</button></div>
+    <div class="g2"><label class="full">Travaux réalisés, commentaire<textarea id="f_travaux" rows="3">${esc(x.travaux||'')}</textarea></label>
+    ${inp('dateInterv',"Date d'intervention",'date')}${inp('duree','Temps passé (h)','number')}${inp('arretH','Arrêt machine (h)','number')}${inp('cout','Coût des pièces (€)','number')}</div>
+  </fieldset>
+  <fieldset><legend>Validation</legend><div class="g2">
+    <label class="chk"><input type="checkbox" id="f_redemarrage"${x.redemarrage?' checked':''}>Redémarrage autorisé</label>
+    <label class="chk"><input type="checkbox" id="f_conforme"${x.conforme?' checked':''}>Pièces conformes qualité</label>
+    ${inp('chefPoste','Visa du chef de poste','text',' class="full"')}
+  </div></fieldset>
+  ${(x.log||[]).length?`<details class="fs"><summary>Historique de la fiche <span>${x.log.length} événement${pl(x.log.length)}</span></summary><ul class="log">${x.log.slice().reverse().map(l=>`<li><span>${frT(l.d)}</span><b>${esc(l.p||'—')}</b>${esc(l.a)}</li>`).join('')}</ul></details>`:''}
+  ${dlist('dl_tech',techs())}${dlist('dl_titres',uniq(Object.values(S.i).map(y=>y.titre)).slice(0,80))}</div>
+  <div class="dfoot">${ex?'<button class="btn danger" data-act="delI">Supprimer</button>':''}<span class="sp"></span>${!closed&&p&&!p.cpt?'<label class="chk"><input type="checkbox" id="f_next" checked>Générer la suivante</label>':''}${sou?'<button class="btn" data-act="reopenI">Ce n\'est pas une souche</button>':closed?'<button class="btn" data-act="reopenI">Rouvrir</button>':ex&&isPrev(x)&&!x.planId?'<button class="btn" data-act="souI">C\'est une souche</button>':''}<button class="btn${closed?' primary':''}" data-act="saveI">Enregistrer</button>${closed?'':`<button class="btn" data-act="closeIok" id="bclose">${IC.ok}Clôturer</button><button class="btn primary" data-act="closeAll" id="ball">${IC.ok}Tout bon et clôturer</button>`}</div>`);
+  renderG();
+  if(o.close){const di=$('#f_dateInterv');if(di&&!di.value)di.value=today();const ft=$('#f_tech');setTimeout(()=>{$('#fsT').scrollIntoView({block:'start'});(cur.g.length?$('[data-act=gAll]'):$('#f_travaux')).focus({preventScroll:true})},30)}
+  else if(!ex)setTimeout(()=>(x.machineId?$('#f_titre'):$('#f_machineId')).focus(),30);
+}
+function renderG(){const el=$('#gl');if(!el||!cur)return;const g=cur.g,st=gStats(g);
+  const del=k=>`<button type="button" class="btn icon s danger" data-act="gDel" data-k="${k}" aria-label="Retirer ce point">${IC.x}</button>`;
+  el.innerHTML=g.length?g.map((v,k)=>v.k==='h'?`<div class="gh">${esc(v.t)}</div>`:v.k==='g'?`<div class="gg">${esc(v.t)}</div>`
+    :v.k==='v'?`<div class="gi gv${v.s?' sub':''}"><span class="gt">${esc(v.t)}</span><input class="gval" data-k="${k}" value="${esc(v.v||'')}" placeholder="À saisir" aria-label="${esc(v.t)}">${v.u?del(k):''}</div>`
+    :`<div class="gi${v.s?' sub':''}${v.r==='NOK'?' nok':''}"><span class="gt">${esc(v.t)}${v.r==='NA'?' <span class="pill">N/A</span>':''}</span><label class="cb ok${v.r==='OK'?' on':''}"><input type="checkbox" class="gck" data-k="${k}" data-r="OK"${v.r==='OK'?' checked':''}>Bon</label><label class="cb bad${v.r==='NOK'?' on':''}"><input type="checkbox" class="gck" data-k="${k}" data-r="NOK"${v.r==='NOK'?' checked':''}>Pas bon</label>${v.u?del(k):''}${v.r==='NOK'?`<label class="gact">Ce qui a été fait<textarea rows="2" class="gacti" data-k="${k}" placeholder="Ex. courroie remplacée, fuite resserrée, pièce commandée…">${esc(v.a||'')}</textarea></label>`:''}</div>`).join(''):'<div class="gnone">Pas de liste de contrôle pour cette intervention.</div>';
+  $('#gcount').textContent=st.n?`${st.d} / ${st.n} points renseignés${st.nok?` · ${st.nok} pas bon${st.nok>1?'s':''}`:''}`:'';
+  const ga=$('[data-act=gAll]'),left=g.some(v=>isChk(v)&&!v.r);if(ga)ga.hidden=!g.some(isChk);const ba=$('#ball'),bc=$('#bclose');if(ba){ba.hidden=!left;bc.classList.toggle('primary',!left)}}
+function collectI(){
+  const x={...cur.x};
+  ['machineId','titre','type','criticite','tech','contact','dateCreation','echeance','garantie','description','cause','alarme','sousEns','piece','travaux','dateInterv','chefPoste'].forEach(k=>x[k]=fv(k));
+  ['heuresFct','piecesProd','duree','arretH','cout'].forEach(k=>{const s=String(fv(k)||'').replace(',','.');x[k]=s===''?null:+s});
+  ['arret','redemarrage','conforme'].forEach(k=>x[k]=fv(k));
+  x.gamme=cur.g.filter(g=>g.t).map(g=>{const o={...g};delete o._a;if(o.r!=='NOK')delete o.a;if(o.k!=='v')delete o.v;['a','v','u','s','k'].forEach(k=>{if(o[k]===''||o[k]==null||o[k]===0)delete o[k]});return o});return x;
+}
+async function saveI(mode){
+  const x=collectI(),isNew=!cur.id;
+  if(!x.machineId){toast('Choisissez la machine concernée');$('#f_machineId').focus();return}
+  if(!x.titre){toast("Donnez un titre à l'appel");$('#f_titre').focus();return}
+  if(mode==='close'){
+    if(!x.tech)x.tech=ME||(await whoAsk())||'';
+    if(!x.tech){toast("Indiquez qui a fait l'intervention");$('#f_tech').focus();return}
+    if(!x.dateInterv)x.dateInterv=today();fillSince(x);
+    const st=gStats(cur.g),left=st.n-st.d;if((left||st.noAct)&&!(await ask('Liste de contrôle incomplète',[left?`${left} point${pl(left)} non renseigné${pl(left)}.`:'',st.noAct?`${st.noAct} point${pl(st.noAct)} « pas bon » sans ce qui a été fait.`:'','Clôturer quand même ?'].filter(Boolean).join(' '),'Clôturer'))) return;
+    x.etat='cloture';x.clotureLe=today();x.arret=false;
+  }
+  if(mode==='reopen'){x.etat='ouvert';x.clotureLe=null}
+  if(isNew){x.numero=nextNum();if(mode!=='close')x.etat='ouvert'}
+  x.famille=x.famille||mach(x.machineId).famille||'';
+  const id=cur.id||uid(),nextChk=!!($('#f_next')&&$('#f_next').checked);
+  try{await put('interventions',id,x)}catch(e){return}
+  let msg=mode==='close'?'Intervention clôturée':mode==='reopen'?'Intervention rouverte':isNew?`Intervention n° ${x.numero} créée`:'Enregistré';
+  if(mode==='close'){msg+=await closeMachine(x,{});const p=x.planId&&S.p[x.planId];if(p)msg+=await closePlan(p,x.dateInterv,anaRes(x),nextChk?id:null)}
+  closeD(true);toast(msg,4200);
+}
+/* à la clôture : compteur relevé dans la fiche, vidange et analyse d'huile */
+function fillSince(x){const m=S.m[x.machineId],h=hoursOf(x),vh=m&&numv(m.vidH);if(h==null||vh==null)return;(x.gamme||[]).forEach(g=>{if(g.k==='v'&&/depuis/.test(norm(g.t))&&!String(g.v||'').trim())g.v=String(Math.max(0,h-vh))})}
+async function closeMachine(x,mc){const m0=mc[x.machineId]||S.m[x.machineId];if(!m0)return'';const p=x.planId&&S.p[x.planId],h=hoursOf(x);let msg='',ch=false;const m={...m0};
+  if(h!=null&&(numv(m.compteur)==null||h>=numv(m.compteur))&&(!m.releve||x.dateInterv>=m.releve)){m.compteur=h;m.releve=x.dateInterv;m.rel=addRel(m.rel,x.dateInterv,h);ch=true}
+  if(p&&p.cpt&&hgrp(m)){const hv=h!=null?h:numv(m.compteur);if(hv!=null){ch=true;
+    if(p.cpt==='vid'){m.vidH=hv;m.vidD=x.dateInterv;msg=` · vidange enregistrée à ${fN(hv)} h`}
+    else{m.anaH=hv;m.anaD=x.dateInterv;m.anaR=anaRes(x)}}}
+  if(!ch)return'';mc[m.id]=m;try{await put('machines',m.id,m)}catch(e){}return msg}
+async function closePlan(p0,d,res,genId,skip){const p={...p0};let msg='';
+  if(p.cpt){if(!p.derniere||d>=p.derniere)p.derniere=d;p.prochaine=''}
+  else if(!p.derniere||d>=p.derniere){p.derniere=d;p.prochaine=addP(d,+p.freq||1,p.unite||'m')}
+  try{await put('plans',p.id,p)}catch(e){return''}
+  if(!p.cpt&&genId&&p.actif!==false&&!Object.values(S.i).some(y=>y.planId===p.id&&isOpen(y)&&y.id!==genId&&!(skip&&skip.has(y.id)))){try{await genFrom(p);msg=' · la suivante est prévue le '+fr(p.prochaine)}catch(e){}}
+  if(p.cpt==='ana'&&res==='NOK'){const v=Object.values(S.p).find(q=>q.machineId===p.machineId&&q.cpt==='vid'&&q.actif!==false);
+    if(v&&!openFor(v.id)){try{await genFrom(v);msg=` · analyse pas bonne : « ${v.titre} » créée`}catch(e){}}else msg=' · analyse pas bonne : vidange à faire'}
+  return msg}
+async function delI(){if(!cur||!cur.id)return;if(!(await ask(`Supprimer l'intervention ${numL(cur.x)} ?`,'Elle disparaîtra de l\'historique. Pour un appel devenu inutile, préférez « Annuler » depuis la liste.','Supprimer',true)))return;try{await del('interventions',cur.id);closeD(true);toast('Intervention supprimée')}catch(e){}}
+
+function openImport(mId){
+  const m=S.m[mId];if(!m)return;
+  openD(dhead("Importer l'historique PMI",esc(m.libelle),esc(m.code))+`<div class="dbody"><ol class="steps"><li>Dans PMI, ouvrez la fiche de cette machine, onglet <b>Historique des interventions</b>.</li><li>Exportez vers Excel le tableau des <b>appels fermés</b>, puis celui des <b>appels ouverts</b>.</li><li>Déposez les deux fichiers ici, ensemble ou l'un après l'autre.</li></ol><label class="drop" data-box="imp2"><input type="file" class="vh" multiple accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt">Déposez ici l'export Excel de l'historique<span>ou cliquez pour le choisir · toutes les lignes seront rattachées à ${esc(m.code)}</span></label><div id="imp2"></div></div><div class="dfoot"><span class="sp"></span><button class="btn" data-act="closeD">Fermer</button></div>`);
+  cur={kind:'imp',m:mId};
+}
+function openMachine(id,focus){
+  const ex=id&&S.m[id],x=ex?{...ex}:{statut:'En service',criticite:'Moyenne',atelier:(S.cfg.ateliers||[])[0]||''};
+  cur={kind:'m',id:ex?id:null,x};
+  const inp=(k,l,t='text',extra='')=>`<label${extra}>${l}<input id="f_${k}" type="${t}" value="${esc(x[k]??'')}"${t==='list'?'':''}></label>`;
+  openD(dhead(ex?esc(x.code):'Nouvelle machine',ex?esc(x.libelle):'Ajouter une machine','')+`<div class="dbody"><fieldset><legend>Identification</legend><div class="g2">
+    ${inp('code','Code parc')}${inp('libelle','Libellé')}${inp('serie','N° de série')}
+    <label>Famille<input id="f_famille" list="dl_fam" value="${esc(x.famille||'')}" autocomplete="off"></label>
+    ${inp('marque','Marque')}${inp('modele','Modèle')}${inp('miseService','Mise en service','date')}${inp('compteur','Compteur (h)','number')}
+  </div></fieldset><fieldset><legend>Localisation et suivi</legend><div class="g2">
+    <label>Atelier<input id="f_atelier" list="dl_at" value="${esc(x.atelier||'')}" autocomplete="off"></label>${inp('emplacement','Emplacement')}
+    <label>Criticité<select id="f_criticite">${opts(CRIT,x.criticite)}</select></label><label>Statut<select id="f_statut">${opts(STATM,x.statut)}</select></label><label>Garantie<select id="f_garantie">${opts(GAR,x.garantie,'—')}</select></label><label>Version<input id="f_version" value="${esc(x.version||'')}"></label>
+    ${inp('sav','Contact SAV / fournisseur','text',' class="full"')}
+    <label class="full">Mémo<textarea id="f_memo" rows="6">${esc(x.memo||'')}</textarea></label>
+  </div></fieldset>${dlist('dl_fam',uniq([...(S.cfg.familles||[]),...Object.values(S.m).map(m=>m.famille)]))}${dlist('dl_at',uniq([...(S.cfg.ateliers||[]),...Object.values(S.m).map(m=>m.atelier)]))}</div>
+  <div class="dfoot">${ex?'<button class="btn danger" data-act="delM">Supprimer</button>':''}<span class="sp"></span><button class="btn" data-act="closeD">Annuler</button><button class="btn primary" data-act="saveM">Enregistrer</button></div>`);
+  setTimeout(()=>{const f=$(focus==='memo'?'#f_memo':ex?'#f_libelle':'#f_code');if(f){f.focus();if(focus==='memo')f.scrollIntoView({block:'center'})}},30);
+}
+async function saveM(){
+  const x={...cur.x},isNew=!cur.id;
+  ['code','libelle','serie','famille','marque','modele','miseService','atelier','emplacement','criticite','statut','garantie','version','sav','memo'].forEach(k=>x[k]=fv(k));
+  const c=String(fv('compteur')||'').replace(',','.');x.compteur=c===''?null:+c;
+  if(!x.code||!x.libelle){toast('Le code parc et le libellé sont obligatoires');$(x.code?'#f_libelle':'#f_code').focus();return}
+  const dup=Object.values(S.m).find(m=>m.id!==cur.id&&norm(m.code)===norm(x.code));if(dup){toast('Ce code parc existe déjà : '+dup.libelle);$('#f_code').focus();return}
+  const id=cur.id||uid();try{await put('machines',id,x)}catch(e){return}
+  let np=0;if(x.statut===REF&&cur.x.statut!==REF)for(const p of Object.values(S.p).filter(p=>p.machineId===id&&p.actif!==false)){try{await put('plans',p.id,{...p,actif:false});np++}catch(e){break}}
+  closeD(true);toast('Machine enregistrée'+(np?` · ${np} souche${pl(np)} mise${pl(np)} en pause`:''));if(isNew)location.hash='machine-'+id;
+}
+async function delM(){
+  const id=cur.id,n=Object.values(S.i).filter(x=>x.machineId===id).length,P=Object.values(S.p).filter(p=>p.machineId===id);
+  if(n){await ask('Suppression impossible',`${n} intervention${pl(n)} ${n>1?'sont liées':'est liée'} à cette machine. Pour la retirer du parc, passez son statut à « Réformée ».`,'Compris',false,'',true);return}
+  if(!(await ask('Supprimer cette machine ?',P.length?`Ses ${P.length} souche${pl(P.length)} préventive${pl(P.length)} ser${P.length>1?'ont':'a'} aussi supprimée${pl(P.length)}.`:'','Supprimer',true)))return;
+  try{for(const p of P)await del('plans',p.id);await del('machines',id);closeD(true);location.hash='machines';toast('Machine supprimée')}catch(e){}
+}
+
+function openPlan(id,mId){
+  const ex=id&&S.p[id],x=ex?{...ex}:{machineId:mId||'',type:'PREVENTIF',freq:1,unite:'m',prochaine:'',actif:true,gamme:[]};
+  cur={kind:'p',id:ex?id:null,x,own:gTxt(x.gamme)};
+  const G=Object.values(S.g).sort((a,b)=>a.nom.localeCompare(b.nom));
+  openD(dhead(ex?'Souche préventive':'Nouvelle souche préventive',esc(x.titre||'Créer une souche'),ex&&x.derniere?'Dernière réalisation le '+fr(x.derniere):'')+`<div class="dbody"><fieldset><legend>Souche</legend><div class="g2">
+    <label class="full">Machine<select id="f_machineId">${machineOpts(x.machineId)}</select></label>
+    <label class="full">Titre des interventions<input id="f_titre" value="${esc(x.titre||'')}" placeholder="Ex. PREVENTIF MENSUEL PRESSE 13"></label>
+    <label>Type<select id="f_type">${opts(types(),x.type)}</select></label>
+    <label>Technicien<input id="f_tech" list="dl_tech" value="${esc(x.tech||'')}" autocomplete="off"></label>
+    <label class="full">Déclenchement<select id="f_cpt"><option value="">Au calendrier (tous les…)</option><option value="ana"${x.cpt==='ana'?' selected':''}>Analyse d'huile, au compteur d'heures</option><option value="vid"${x.cpt==='vid'?' selected':''}>Vidange, au compteur d'heures</option></select><span class="sm mut" id="cptr"></span></label>
+    <label class="tf">Tous les<input id="f_freq" type="number" min="1" step="1" inputmode="numeric" value="${esc(x.freq||1)}"></label>
+    <label class="tf">Unité<select id="f_unite">${Object.entries(UN).map(([k,v])=>`<option value="${k}"${x.unite===k?' selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="tf">Prochaine échéance<input id="f_prochaine" type="date" value="${esc(x.prochaine||'')}"><span class="sm mut">Vide : se calcule à la première clôture.</span></label>
+    <label class="chk"><input type="checkbox" id="f_actif"${x.actif!==false?' checked':''}>Souche active</label>
+  </div></fieldset>
+  <fieldset><legend>Liste de contrôle</legend><label>Gamme<select id="f_gammeId"><option value="">Liste propre à cette souche</option>${G.map(g=>`<option value="${esc(g.id)}"${x.gammeId===g.id?' selected':''}>${esc(g.nom)} · ${nPts(g.items)} points</option>`).join('')}</select></label><div id="pg"></div></fieldset>${dlist('dl_tech',techs())}</div>
+  <div class="dfoot">${ex?'<button class="btn danger" data-act="delP">Supprimer</button>':''}<span class="sp"></span>${ex&&x.actif!==false?`<button class="btn" data-act="genOneD" data-id="${esc(id)}">${openFor(id)?'Voir l\'intervention en cours':'Générer l\'intervention'}</button>`:''}<button class="btn" data-act="closeD">Annuler</button><button class="btn primary" data-act="saveP">Enregistrer</button></div>`);
+  renderPG();cptToggle();
+  setTimeout(()=>(x.machineId?$('#f_titre'):$('#f_machineId')).focus(),30);
+}
+function cptToggle(){const c=$('#f_cpt');if(!c)return;$$('.tf').forEach(e=>e.hidden=!!c.value);const r=$('#cptr');if(r){const m=S.m[$('#f_machineId').value];r.textContent=c.value?(hgrp(m)?(c.value==='ana'?"Analyse d'huile ":'Vidange ')+cptRule({machineId:m.id,cpt:c.value})+'. Seuils réglables dans Réglages.':'Choisissez une presse NETSTAL, BMB ou HAITIAN.'):''}}
+const GHELP='<p class="sm mut ghelp">Une ligne par point. <b># TITRE</b> : titre de partie. Ligne qui commence par <b>-</b> : sous-point du point au-dessus. Ligne qui finit par <b>...</b> : valeur à saisir (heures, type d\'huile, n° de lot…).</p>';
+function gPreview(L){const T=tmpl(L);return T.length?`<div class="gprev">${T.map(g=>g.k==='h'?`<div class="gh">${esc(g.t)}</div>`:g.k==='g'?`<div class="gg">${esc(g.t)}</div>`:`<div class="gpi${g.s?' sub':''}">${esc(g.t)}${g.k==='v'?' <span class="mut">(valeur à saisir)</span>':''}</div>`).join('')}</div>`:'<p class="mut">Liste vide.</p>'}
+function renderPG(){const el=$('#pg');if(!el||!cur)return;const gid=$('#f_gammeId').value,g=gid&&S.g[gid];
+  el.innerHTML=g?`<p class="sm mut" style="margin:10px 0 4px">Gamme type partagée par ${Object.values(S.p).filter(p=>p.gammeId===gid).length||1} souche(s). La modifier change la liste de toutes ces souches.</p><button type="button" class="btn s" data-act="editG" data-id="${esc(gid)}">Modifier la gamme type</button>${gPreview(g.items)}`
+    :`<label style="margin-top:10px">Points de contrôle<textarea id="f_gamme" rows="12" placeholder="# PARTIE&#10;CONTROLE ABSENCE DE FUITES&#10;GRAISSAGE MANUEL&#10;- Unité d'injection&#10;TYPE D'HUILE ...">${esc(cur.own||'')}</textarea></label>${GHELP}`}
+async function saveP(){
+  const x={...cur.x};['machineId','titre','type','tech','unite','prochaine'].forEach(k=>x[k]=fv(k));x.cpt=fv('cpt')||null;if(x.cpt)x.prochaine='';
+  x.freq=Math.max(1,parseInt(fv('freq'))||1);x.actif=fv('actif');
+  const gid=$('#f_gammeId').value;if(gid){x.gammeId=gid}else{delete x.gammeId;x.gamme=gParse($('#f_gamme')?$('#f_gamme').value:cur.own)}
+  if(!x.machineId||!x.titre){toast('Machine et titre sont obligatoires');return}
+  const id=cur.id||uid();x.id=id;try{await put('plans',id,x)}catch(e){return}
+  closeD(true);toast('Souche enregistrée');
+}
+async function delP(){const n=Object.values(S.i).filter(x=>x.planId===cur.id).length;if(!(await ask('Supprimer cette souche préventive ?',n?`Les ${n} intervention${pl(n)} déjà créée${pl(n)} sont conservée${pl(n)}.`:'','Supprimer',true)))return;try{await del('plans',cur.id);closeD(true);toast('Souche supprimée')}catch(e){}}
+function openGam(id){
+  const ex=id&&S.g[id],x=ex?{...ex}:{nom:'',items:[]},u=Object.values(S.p).filter(p=>p.gammeId===id).length,back=cur&&cur.kind==='p'&&cur.id?cur.id:null;
+  cur={kind:'g',id:ex?id:null,x,back};
+  openD(dhead(ex?'Gamme type':'Nouvelle gamme type',esc(x.nom||'Créer une gamme type'),ex?`Utilisée par ${u} souche${pl(u)}`:'')+`<div class="dbody"><fieldset><legend>Gamme</legend><div class="g2">
+    <label class="full">Nom<input id="f_nom" value="${esc(x.nom||'')}" placeholder="Ex. PRESSES HAITIAN · MENSUEL"></label>
+    <label class="full">Points de contrôle<textarea id="f_items" rows="18">${esc(gTxt(x.items))}</textarea></label></div>${GHELP}
+    <p class="sm mut">Les interventions déjà créées gardent leur liste. Les prochaines prendront la nouvelle.</p></fieldset></div>
+  <div class="dfoot">${ex&&!u?'<button class="btn danger" data-act="delG">Supprimer</button>':''}<span class="sp"></span><button class="btn" data-act="closeD">Annuler</button><button class="btn primary" data-act="saveG">Enregistrer</button></div>`);
+  setTimeout(()=>$(ex?'#f_items':'#f_nom').focus(),30);
+}
+async function saveG(){const nom=fv('nom'),items=gParse($('#f_items').value);if(!nom){toast('Donnez un nom à la gamme');$('#f_nom').focus();return}
+  const id=cur.id||uid(),back=cur.back;try{await put('gammes',id,{nom,items})}catch(e){return}closeD(true);toast(`Gamme enregistrée · ${nPts(items)} points`);if(back)setTimeout(()=>openPlan(back),50)}
+async function delG(){if(!(await ask('Supprimer cette gamme type ?','','Supprimer',true)))return;try{await del('gammes',cur.id);closeD(true);toast('Gamme supprimée')}catch(e){}}
+
+/* ---------- constat rapide ---------- */
+const findMs=q=>{q=String(q||'').trim();if(!q)return[];const d=/^\d+$/.test(q)?+q:null,n=norm(q),w=q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z]+|\d+/g)||[];
+  return mlist().map(x=>{let sc=0;const t=norm(x.libelle+' '+x.code);if(d!=null){if(parseInt(x.libelle)===d)sc=3;else if(q.length>=4&&norm(x.code).includes(n))sc=1}else if(t.startsWith(n))sc=3;else if(t.includes(n))sc=2;else if(w.length&&w.every(k=>/^\d+$/.test(k)?parseInt(x.libelle)===+k:t.includes(k)))sc=2;return{x,sc}})
+  .filter(o=>o.sc).sort((a,b)=>b.sc-a.sc||(isPress(b.x)-isPress(a.x))||String(a.x.code).localeCompare(String(b.x.code))).slice(0,8).map(o=>o.x)};
+async function openConstat(mId){
+  if(!ME&&!(await whoAsk())){toast('Indiquez votre nom pour noter un constat');return}
+  const m=$('#modal');let pick=mId&&S.m[mId]?mId:'';
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Noter un constat</h2><p class="mut">Il apparaîtra dans « Constats à traiter », avec votre nom.</p><div id="c_m"></div>
+   <label style="margin-top:14px">Ce que vous avez constaté<textarea id="c_t" rows="3" placeholder="Ex. fuite d'huile sous le groupe d'injection"></textarea></label>
+   <div class="mut sm" id="c_ul" style="margin-top:14px">Urgence</div><div class="urg" role="radiogroup" aria-labelledby="c_ul"><label><input type="radio" name="c_u" value="s">À surveiller</label><label><input type="radio" name="c_u" value="f" checked>À faire</label><label class="a"><input type="radio" name="c_u" value="a">Machine arrêtée</label></div>
+   <div class="mact"><button class="btn" data-a="no">Retour</button><button class="btn primary" data-a="ok">Enregistrer le constat</button></div></div>`;
+  const listM=q=>{const r=$('#c_r',m);if(!r)return;const L=findMs(q);r.innerHTML=L.length?L.map(x=>`<button type="button" data-c="m" data-id="${esc(x.id)}"><b>${esc(x.libelle)}</b><span>${esc(x.code)}</span></button>`).join(''):q?'<p class="mut sm">Aucune machine ne correspond.</p>':''};
+  const drawM=()=>{const b=$('#c_m',m);if(pick){const x=S.m[pick];b.innerHTML=`<div class="mut sm" style="margin-top:14px">Machine</div><div class="msel"><div><b>${esc(x.libelle)}</b><div class="mut sm">${esc(x.code)}</div></div>${mId?'':'<button type="button" class="btn s" data-c="chg">Changer</button>'}</div>`}
+    else{b.innerHTML=`<label style="margin-top:14px">Machine<input id="c_q" type="search" placeholder="Numéro ou nom : 08, robot 13, compresseur…" autocomplete="off"></label><div class="mres" id="c_r"></div>`}};
+  drawM();m.hidden=false;
+  return new Promise(res=>{const fin=v=>{m.hidden=true;m.innerHTML='';m.onkeydown=m.oninput=null;modalFin=null;res(v)};modalFin=fin;
+    const save=async()=>{const txt=$('#c_t',m).value.trim(),u=($('input[name=c_u]:checked',m)||{}).value||'f';
+      if(!pick){toast('Choisissez la machine');const q=$('#c_q',m);q&&q.focus();return}if(!txt){toast('Décrivez ce que vous avez constaté');$('#c_t',m).focus();return}
+      const mm=S.m[pick],l1=txt.split('\n')[0].trim(),x={numero:nextNum(),titre:l1.length>90?l1.slice(0,88)+'…':l1,machineId:pick,type:'CONSTAT',urg:u,criticite:u==='a'?'Critique':u==='s'?'Faible':'Moyenne',tech:'',contact:ME,dateCreation:today(),echeance:u==='s'?addP(today(),30,'j'):u==='f'?addP(today(),7,'j'):today(),garantie:mm.garantie||'Non garantie',etat:'ouvert',arret:u==='a',description:txt,gamme:[],famille:mm.famille||'',_act:'Constat noté'};
+      fin(true);try{await put('interventions',uid(),x);toast(`Constat enregistré : ${mm.libelle}`)}catch(e){}};
+    m.onclick=e=>{const c=e.target.closest('[data-c]');if(c){if(c.dataset.c==='m'){pick=c.dataset.id;drawM();$('#c_t',m).focus()}else{pick='';drawM();$('#c_q',m).focus()}return}
+      const a=e.target.closest('[data-a]');if(a){a.dataset.a==='ok'?save():fin(false)}else if(e.target===m)fin(false)};
+    m.oninput=e=>{if(e.target.id==='c_q')listM(e.target.value)};
+    m.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='c_q'){e.preventDefault();const f=$('#c_r [data-c=m]',m);if(f)f.click()}};
+    setTimeout(()=>{const f=pick?$('#c_t',m):$('#c_q',m);f&&f.focus()},20)})}
+
+/* ---------- compteurs d'heures ---------- */
+async function relM(id){const m=S.m[id];if(!m)return;
+  const r=await ask('Relever le compteur',`${m.code} · ${m.libelle}${m.compteur?` · dernier relevé : ${fN(m.compteur)} h${m.releve?' le '+fr(m.releve):''}`:''}`,'Enregistrer',false,`<div class="g2"><label>Heures au compteur<input id="r_h" inputmode="numeric" autocomplete="off"></label><label>Date du relevé<input id="r_d" type="date" value="${today()}"></label></div>`);
+  if(!r)return;const h=numv(r.r_h),d=r.r_d||today();if(h==null){toast('Indiquez les heures du compteur');return}
+  if(numv(m.compteur)!=null&&h<numv(m.compteur)&&!(await ask('Relevé plus petit que le précédent',`${fN(h)} h, alors que le dernier relevé est de ${fN(m.compteur)} h. Enregistrer quand même ?`,'Enregistrer')))return;
+  try{await put('machines',id,{...m,compteur:h,releve:d,rel:addRel(m.rel,d,h)});toast(`Compteur enregistré : ${fN(h)} h`)}catch(e){}}
+async function vidM(id){const m=S.m[id];if(!m)return;const vh=numv(m.vidH),ah=numv(m.anaH),aOk=ah!=null&&vh!=null&&ah>=vh;
+  const r=await ask("Vidange et analyse d'huile",`${m.code} · ${m.libelle}`,'Enregistrer',false,`<div class="g2"><label>Heures à la dernière vidange<input id="v_h" inputmode="numeric" value="${esc(m.vidH??'')}"></label><label>Date de la dernière vidange<input id="v_d" type="date" value="${esc(m.vidD||'')}"></label>
+    <label class="full">Heures au compteur aujourd'hui<input id="v_c" inputmode="numeric" placeholder="${m.compteur?'Dernier relevé : '+fN(m.compteur)+' h'+(m.releve?' le '+fr(m.releve):''):'Facultatif'}"></label>
+    <label>Analyse d'huile depuis la vidange<select id="v_r"><option value="">Pas encore faite</option><option value="OK"${aOk&&m.anaR!=='NOK'?' selected':''}>Bonne</option><option value="NOK"${aOk&&m.anaR==='NOK'?' selected':''}>Pas bonne</option></select></label><label>Analyse faite à (h)<input id="v_ah" inputmode="numeric" value="${aOk?esc(m.anaH):''}"></label></div>`);
+  if(!r)return;const h=numv(r.v_h),c=numv(r.v_c);if(h==null){toast('Indiquez les heures de la dernière vidange');return}
+  const x={...m,vidH:h,vidD:r.v_d||''};if(c!=null){x.compteur=c;x.releve=today();x.rel=addRel(m.rel,today(),c)}
+  if(r.v_r){x.anaR=r.v_r;x.anaH=numv(r.v_ah)??numv(x.compteur)??h;x.anaD=aOk&&m.anaD?m.anaD:today()}else{x.anaR=null;x.anaH=null;x.anaD=null}
+  try{await put('machines',id,x);toast('Vidange enregistrée')}catch(e){}}
+function openCpt(){
+  const L=mlist().filter(m=>hgrp(m)&&m.statut!=='Arrêtée');cur={kind:'cpt'};
+  openD(dhead('Presses',"Relevé des compteurs d'heures",`${L.length} presse${pl(L.length)} en service · laissez vide celles que vous n'avez pas relevées`)+`<div class="dbody"><div class="g2" style="margin-top:16px"><label>Date du relevé<input type="date" id="f_rdate" value="${today()}"></label></div>
+   <div class="tw" style="margin-top:14px"><table class="cptt"><thead><tr><th>Presse</th><th class="n">Dernier relevé</th><th>Heures au compteur</th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.libelle)}</b><div class="mut sm">${esc(m.code)}</div></td><td class="n">${m.compteur?fN(m.compteur)+' h':'—'}<div class="mut sm">${fr(m.releve)}</div></td><td><input class="rin" data-id="${esc(m.id)}" inputmode="numeric" autocomplete="off" aria-label="Heures au compteur ${esc(m.libelle)}"></td></tr>`).join('')}</tbody></table></div>
+   <details class="fs"><summary>Importer depuis un fichier Excel <span>heures et dernière vidange</span></summary><p class="sm mut">Une ligne par presse : la presse (code parc ou numéro), les heures au compteur, et si vous les avez les heures et la date de la dernière vidange.</p><label class="drop" data-box="impc"><input type="file" class="vh" accept=".xlsx,.xls,.xlsm,.ods,.csv">Déposez le fichier Excel des compteurs<span>ou cliquez pour le choisir</span></label><div id="impc"></div></details></div>
+   <div class="dfoot"><span class="sp"></span><button class="btn" data-act="closeD">Fermer</button><button class="btn primary" data-act="saveCpt">Enregistrer les relevés</button></div>`);
+  setTimeout(()=>{const f=$('.rin');f&&f.focus()},30)}
+async function saveCpt(){const d=$('#f_rdate').value||today(),V=$$('.rin').map(i=>({id:i.dataset.id,h:numv(i.value)})).filter(o=>o.h!=null&&S.m[o.id]);
+  if(!V.length){toast('Aucun relevé saisi');return}
+  const low=V.filter(o=>numv(S.m[o.id].compteur)!=null&&o.h<numv(S.m[o.id].compteur));
+  if(low.length&&!(await ask('Relevés plus petits que les précédents',low.map(o=>`${S.m[o.id].libelle} : ${fN(o.h)} h (avant : ${fN(S.m[o.id].compteur)} h)`).join(' · ')+'. Enregistrer quand même ?','Enregistrer')))return;
+  let n=0;for(const o of V){const m=S.m[o.id];try{await put('machines',o.id,{...m,compteur:o.h,releve:d,rel:addRel(m.rel,d,o.h)});n++}catch(e){break}}
+  closeD(true);toast(`${n} relevé${pl(n)} enregistré${pl(n)}`)}
+let IMPC=null;
+function pressOf(v){const s=String(v??'').trim();if(!s)return null;const n=norm(s),P=msorted().filter(isPress);let m=Object.values(S.m).find(x=>norm(x.code)===n||norm(x.libelle)===n);if(m)return m;
+  const d=/(\d{1,3})(?!\d)/.exec(s.replace(/^M?26\d{4}/i,''))||/(\d{1,3})/.exec(s);if(!d)return null;const k=+d[1];return P.find(x=>live(x)&&parseInt(x.libelle)===k)||P.find(x=>parseInt(x.libelle)===k)||P.find(x=>x.code==='M2600'+pad(k))||null}
+async function onCptFiles(files){const box=$('#impc'),f=files[0];if(!box||!f)return;IMPC=null;box.innerHTML='<div class="impbox">Lecture du fichier…</div>';
+  let wbRows=[];try{if(isX(f)){const X=await loadX(),wb=X.read(await f.arrayBuffer(),{type:'array'});wbRows=wb.SheetNames.map(n=>({n,rows:X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}))}else wbRows=[{n:'',rows:parseCSV(await readFile(f))}]}
+  catch(e){box.innerHTML='<div class="impbox late-t">Fichier illisible : choisissez le fichier Excel lui-même (pas un raccourci).</div>';return}
+  const cl=h=>{const n=norm(h);if(!n)return'';if(/date/.test(n))return/vidange/.test(n)?'vidD':/releve|compteur|lecture/.test(n)?'rdate':'date';if(/vidange/.test(n))return'vidH';if(/heure|compteur|^h$|^nbh|horaire/.test(n))return'h';if(/code|parc|presse|machine|designation|libelle|^n$|^no$|^num|equipement/.test(n))return'mach';return''};
+  let best=null;wbRows.forEach(({n,rows})=>{for(let i=0;i<Math.min(rows.length,25);i++){const r=(rows[i]||[]).map(c=>String(c??'').trim()),k=r.map(cl),sc=k.filter(Boolean).length+(k.includes('h')?2:0)+(k.includes('vidH')?2:0);if(sc>=3&&(!best||sc>best.sc))best={n,rows,i,k,head:r,sc}}});
+  if(!best){box.innerHTML='<div class="impbox late-t">Colonnes introuvables : il faut au moins la presse et les heures au compteur (titres de colonnes « Presse », « Heures », « Vidange »…).</div>';return}
+  const ix=t=>best.k.indexOf(t);let C={mach:ix('mach'),h:ix('h'),vidH:ix('vidH'),vidD:ix('vidD'),rdate:ix('rdate')};if(C.mach<0)C.mach=0;if(C.vidD<0&&C.vidH>=0&&ix('date')>=0)C.vidD=ix('date');
+  const out=[],bad=[];best.rows.slice(best.i+1).forEach(r=>{if(!r||!r.some(c=>String(c??'').trim()))return;const m=pressOf(r[C.mach]);const o={h:C.h>=0?numv(r[C.h]):null,vidH:C.vidH>=0?numv(r[C.vidH]):null,vidD:C.vidD>=0?xdate(r[C.vidD]):'',rdate:C.rdate>=0?xdate(r[C.rdate]):''};
+    if(o.h==null&&o.vidH==null)return;if(!m){bad.push(String(r[C.mach]??''));return}out.push({...o,id:m.id})});
+  IMPC=out;const col=k=>C[k]>=0?esc(best.head[C[k]]):'<span class="mut">absente</span>';
+  box.innerHTML=`<div class="impbox"><p><b>${esc(f.name)}</b>${best.n?` · feuille « ${esc(best.n)} »`:''} : ${out.length} presse${pl(out.length)} reconnue${pl(out.length)}.</p><ul><li>Presse : ${col('mach')}</li><li>Heures au compteur : ${col('h')}</li><li>Heures à la dernière vidange : ${col('vidH')}</li><li>Date de la dernière vidange : ${col('vidD')}</li></ul>${bad.length?`<p class="sm late-t">Non reconnues : ${esc(bad.slice(0,12).join(', '))}</p>`:''}${out.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th>Presse</th><th class="n">Compteur</th><th class="n">Dernière vidange</th></tr></thead><tbody>${out.map(o=>`<tr><td>${esc(S.m[o.id].libelle)}</td><td class="n">${o.h!=null?fN(o.h)+' h':'—'}</td><td class="n">${o.vidH!=null?fN(o.vidH)+' h':'—'}${o.vidD?' · '+fr(o.vidD):''}</td></tr>`).join('')}</tbody></table></div><button class="btn primary" data-act="doCpt" style="margin-top:12px">Enregistrer ${out.length} presse${pl(out.length)}</button>`:''}</div>`}
+async function doCpt(){const L=IMPC;if(!L||!L.length)return;IMPC=null;const d=($('#f_rdate')||{}).value||today();let n=0;
+  for(const o of L){const m={...S.m[o.id]};if(!m.id)continue;const rd=o.rdate||d;if(o.h!=null){m.compteur=o.h;m.releve=rd;m.rel=addRel(m.rel,rd,o.h)}if(o.vidH!=null){m.vidH=o.vidH;m.vidD=o.vidD||m.vidD||''}
+    try{await put('machines',o.id,m);n++}catch(e){break}}
+  closeD(true);toast(`${n} presse${pl(n)} mise${pl(n)} à jour`)}
+
+/* ---------- actions groupées ---------- */
+async function bulkClose(){
+  const ids=[...sel].filter(id=>S.i[id]&&isOpen(S.i[id]));if(!ids.length)return;
+  const np=ids.filter(id=>(S.i[id].gamme||[]).map(gi).some(g=>isChk(g)&&!g.r)).length;
+  const r=await ask(`Clôturer ${ids.length} intervention${pl(ids.length)}`,np?`${np} ont des points de contrôle non renseignés.`:'','Clôturer',false,`<div class="g2"><label>Date d'intervention<select id="b_mode"><option value="today">Aujourd'hui (${fr(today())})</option><option value="due">Date prévue de chaque appel</option></select></label><label>Technicien<input id="b_tech" list="dl_tb" autocomplete="off" value="${esc(ME)}"></label></div>${np?'<label class="chk" style="margin-top:8px"><input type="checkbox" id="b_ok" checked>Points non renseignés : tous bons</label>':''}${dlist('dl_tb',techs())}`);
+  if(!r)return;let n=0;const plans={},mc={},skip=new Set(ids);toast('Clôture en cours…',8000);
+  for(const id of ids){const x={...S.i[id]};x.etat='cloture';x.clotureLe=today();x.dateInterv=r.b_mode==='due'?(due(x)>today()?today():due(x)):today();x.tech=r.b_tech||x.tech||ME;x.arret=false;
+    if(r.b_ok)x.gamme=(x.gamme||[]).map(g=>{g=gi(g);return isChk(g)&&!g.r?{...g,r:'OK'}:g});fillSince(x);
+    try{await put('interventions',id,x);n++}catch(e){break}
+    await closeMachine(x,mc);
+    if(x.planId){const q=plans[x.planId];if(!q||x.dateInterv>q.d)plans[x.planId]={d:x.dateInterv,res:anaRes(x),id}}}
+  for(const pid in plans){const p=S.p[pid];if(p)await closePlan(p,plans[pid].d,plans[pid].res,plans[pid].id,skip)}
+  sel.clear();fill();toast(`${n} intervention${pl(n)} clôturée${pl(n)}`);
+}
+async function bulkCancel(){const ids=[...sel];if(!(await ask(`Annuler ${ids.length} appel${pl(ids.length)} ?`,'Ils restent visibles dans l\'historique avec la mention « Annulée ».','Annuler les appels',true)))return;let n=0;for(const id of ids){const x={...S.i[id]};x.etat='annule';x.clotureLe=today();try{await put('interventions',id,x);n++}catch(e){break}}sel.clear();fill();toast(`${n} appel${pl(n)} annulé${pl(n)}`)}
+
+/* ---------- boîte de dialogue ---------- */
+function ask(title,body,ok='Confirmer',danger=false,extra='',single=false){return new Promise(res=>{const m=$('#modal');
+  m.innerHTML=`<div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(title)}</h2>${body?`<p class="mut">${esc(body)}</p>`:''}${extra}<div class="mact">${single?'':'<button class="btn" data-a="no">Retour</button>'}<button class="btn ${danger?'dangerf':'primary'}" data-a="ok">${esc(ok)}</button></div></div>`;
+  m.hidden=false;const fin=v=>{m.hidden=true;m.innerHTML='';m.onkeydown=null;modalFin=null;res(v)};modalFin=fin;
+  m.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!/checkbox|radio/.test(e.target.type)){e.preventDefault();$('[data-a=ok]',m).click()}};
+  m.onclick=e=>{const a=e.target.closest('[data-a]');if(a){if(a.dataset.a==='ok'){const fd={ok:true};$$('input,select',m).forEach(i=>fd[i.id]=i.type==='checkbox'?i.checked:i.value.trim());fin(fd)}else fin(false)}else if(e.target===m)fin(false)};
+  setTimeout(()=>{const f=$('input,select',m)||$('[data-a=ok]',m);f&&f.focus()},20)})}
+
+/* ---------- événements ---------- */
+const ACT={
+  logout:async()=>{if(await ask('Se déconnecter de cet appareil ?','Il faudra retaper votre adresse e-mail et votre mot de passe pour revenir.','Se déconnecter'))GMAO.auth.signOut()},
+  pwReset:async()=>{const m=GMAO.auth.user();if(!m)return;const r=await GMAO.auth.reset(m);toast(r||`E-mail envoyé à ${m} : suivez le lien pour choisir un nouveau mot de passe.`,7000)},
+  newI:(id,b)=>openInter(null,{m:b.dataset.m||(route==='machine'?arg:'')}),openI:id=>openInter(id),closeI:id=>openInter(id,{close:true}),closeD:()=>closeD(),
+  saveI:()=>saveI('save'),closeIok:()=>saveI('close'),reopenI:()=>saveI('reopen'),delI:()=>delI(),
+  gSet:(id,b)=>{const g=cur.g[+b.dataset.k];g.r=g.r===b.dataset.r?'':b.dataset.r;dirty=true;renderG()},
+  gDel:(id,b)=>{cur.g.splice(+b.dataset.k,1);dirty=true;renderG()},
+  gAdd:()=>{const i=$('#f_gnew'),t=i.value.trim();if(t){cur.g.push({t,r:'',u:1});i.value='';dirty=true;renderG();i.focus()}},
+  gAll:()=>{cur.g.forEach(g=>{if(isChk(g)&&!g.r)g.r='OK'});dirty=true;renderG()},
+  newM:()=>openMachine(null),editM:(id,b)=>openMachine(id,b.dataset.f),saveM:()=>saveM(),delM:()=>delM(),
+  newP:(id,b)=>openPlan(null,b.dataset.m||''),editP:id=>openPlan(id),saveP:()=>saveP(),delP:()=>delP(),
+  newG:()=>openGam(null),editG:id=>openGam(id),saveG:()=>saveG(),delG:()=>delG(),genOneD:id=>{closeD(true);genOne(id)},
+  fpEtat:(id,b)=>{FP.etat=b.dataset.v;FP.lim=200;fill()},fpMore:()=>{FP.lim+=200;fill()},bGen:()=>bulkGen(),bpClear:()=>{selP.clear();fill()},
+  gen:()=>genDue(),genOne:id=>genOne(id),step:(id,b)=>step(b.dataset.d==='first'||b.dataset.d==='last'?b.dataset.d:+b.dataset.d),
+  fEtat:(id,b)=>{FI.etat=b.dataset.v;FI.lim=200;sel.clear();fill()},fMs:(id,b)=>{FM.hs=!!b.dataset.v;fill()},more:()=>{FI.lim+=200;fill()},
+  bClose:()=>bulkClose(),bCancel:()=>bulkCancel(),bSouche:()=>souAsk([...sel]),souChk:()=>souAsk(souCands().map(x=>x.id),true),souI:()=>{const id=cur&&cur.id;if(id){closeD(true);souAsk([id])}},bClear:()=>{sel.clear();fill()},
+  seeList:(id,b)=>{FI.etat=b.dataset.v;FI.q='';FI.type='';FI.tech='';FI.m='';if(route==='interventions')go();else location.hash='interventions'},
+  who:()=>whoAsk(),cst:(id,b)=>openConstat(b.dataset.m||(route==='machine'?arg:'')),relM:id=>relM(id),vidM:id=>vidM(id),cpt:()=>openCpt(),saveCpt:()=>saveCpt(),doCpt:()=>doCpt(),saveH:()=>saveH(),
+  closeAll:()=>{cur.g.forEach(g=>{if(isChk(g)&&!g.r)g.r='OK'});renderG();saveI('close')},
+  histAll:()=>{histAll=true;fill()},exp:(id,b)=>exportX(b.dataset.k),seePrev:()=>{FP.etat='due';FP.lim=200;if(route==='preventif')go();else location.hash='preventif'},goH:(id,b)=>{location.hash=b.dataset.v},backup:()=>backup(),doRest:()=>doRest(),saveCfg:()=>saveCfg(),doImport:()=>doImport(),mkPlans:()=>mkPlans(),impM:id=>openImport(id)
+};
+document.addEventListener('click',e=>{if(e.target.matches('input,select,textarea,label'))return;const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset.id,b,e)}});
+$('#drawer').addEventListener('input',e=>{if(cur&&cur.kind!=='imp')dirty=true;const t=e.target;if(cur&&cur.g&&t.dataset.k!=null){if(t.classList.contains('gacti'))cur.g[+t.dataset.k].a=t.value;else if(t.classList.contains('gval')){const g=cur.g[+t.dataset.k];g.v=t.value;g._a=0;autoSince()}}});
+/* heures depuis la dernière vidange : calculées dès que les heures du compteur sont tapées */
+function autoSince(){if(!cur||cur.kind!=='i'||!cur.g)return;const m=S.m[$('#f_machineId').value],vh=m&&numv(m.vidH);const h=hoursOf({gamme:cur.g});
+  cur.g.forEach((g,k)=>{if(g.k!=='v'||!/depuis/.test(norm(g.t))||(String(g.v||'').trim()&&!g._a))return;g.v=h!=null&&vh!=null?String(Math.max(0,h-vh)):'';g._a=1;const e=$(`.gval[data-k="${k}"]`);if(e)e.value=g.v})}
+$('#drawer').addEventListener('change',e=>{const t=e.target;
+  if(t.classList.contains('gck')&&cur&&cur.g){const k=+t.dataset.k,g=cur.g[k];g.r=t.checked?t.dataset.r:'';dirty=true;renderG();const f=g.r==='NOK'?$(`.gacti[data-k="${k}"]`):$(`.gck[data-k="${k}"][data-r="${t.dataset.r}"]`);if(f)f.focus({preventScroll:g.r!=='NOK'})}
+  else if(t.id==='f_gammeId'&&cur&&cur.kind==='p'){const ta=$('#f_gamme');if(ta)cur.own=ta.value;renderPG()}
+  else if((t.id==='f_cpt'||t.id==='f_machineId')&&cur&&cur.kind==='p')cptToggle()});
+$('#drawer').addEventListener('mousedown',e=>{if(e.target.id==='drawer')closeD()});
+$('#drawer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f_gnew'){e.preventDefault();ACT.gAdd()}
+  else if(e.key==='Enter'&&e.target.classList.contains('rin')){e.preventDefault();const L=$$('.rin'),k=L.indexOf(e.target);if(L[k+1])L[k+1].focus();else $('[data-act=saveCpt]').focus()}});
+$('#view').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='qi'){FI.q=t.value;FI.lim=200;fill()}else if(t.id==='qm'){FM.q=t.value;fill()}else if(t.id==='qp'){FP.q=t.value;FP.lim=200;fill()}else if(t.dataset.k||/^h_/.test(t.id))t.dataset.dirty='1'});
+$('#view').addEventListener('change',e=>{const t=e.target;
+  if(t.id==='fit'){FI.type=t.value;fill()}else if(t.id==='fite'){FI.tech=t.value;fill()}else if(t.id==='fim'){FI.m=t.value;fill()}
+  else if(t.id==='fam'){FM.fam=t.value;fill()}else if(t.id==='fat'){FM.at=t.value;fill()}else if(t.id==='fpf'){FP.fam=t.value;fill()}else if(t.id==='fpu'){FP.fr=t.value;fill()}
+  else if(t.classList.contains('pselc')){t.checked?selP.add(t.value):selP.delete(t.value);fill()}
+  else if(t.classList.contains('pselall')){$$('.pselc').forEach(c=>t.checked?selP.add(c.value):selP.delete(c.value));fill()}
+  else if(t.classList.contains('selc')){t.checked?sel.add(t.value):sel.delete(t.value);fill()}
+  else if(t.classList.contains('selall')){$$('.selc').forEach(c=>t.checked?sel.add(c.value):sel.delete(c.value));fill()}});
+const dropZ=e=>e.target&&e.target.closest?e.target.closest('.drop'):null;
+const impGo=(d,files)=>{if(d.dataset.box==='impc'){onCptFiles([...files]);return}if(d.dataset.box==='rest'){onRestFile(files[0]);return}const inDr=d.dataset.box==='imp2';onFiles(files,$('#'+d.dataset.box),inDr&&cur?cur.m:null)};
+document.addEventListener('change',e=>{const t=e.target,d=t.matches&&t.matches('.drop input[type=file]')?t.closest('.drop'):null;if(d&&t.files.length)impGo(d,t.files)});
+document.addEventListener('dragover',e=>{const d=dropZ(e);if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=dropZ(e);if(d&&!d.contains(e.relatedTarget))d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=dropZ(e);if(d){e.preventDefault();d.classList.remove('over');const fs=e.dataTransfer&&e.dataTransfer.files;if(fs&&fs.length)impGo(d,fs)}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(modalFin){modalFin(false);return}if(!$('#drawer').hidden){closeD();return}}
+  const a=document.activeElement;if(e.ctrlKey||e.metaKey||e.altKey||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||modalFin||!$('#drawer').hidden)return;
+  if(e.key==='n'||e.key==='N'){e.preventDefault();openInter(null,{m:route==='machine'?arg:''})}
+  else if(e.key==='c'||e.key==='C'){e.preventDefault();openConstat(route==='machine'?arg:'')}
+  else if(e.key==='/'){const s=$('#view input[type=search]')||$('#gq');if(s&&s.offsetParent){e.preventDefault();s.focus()}}
+  else if(route==='machine'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))step(e.key==='ArrowLeft'?-1:1);
+});
+
+/* recherche de l'en-tête : n° d'intervention, machine, ou texte libre */
+function gSearch(q){q=String(q||'').trim();if(!q)return;const g=$('#gq');
+  const xi=/^\d{3,}$/.test(q)&&Object.values(S.i).find(x=>String(x.numero)===q);if(xi){g.value='';g.blur();openInter(xi.id);return}
+  let ms=findMs(q);if(ms.length>1&&/^\d{1,2}$/.test(q)){const pr=ms.filter(m=>hgrp(m)&&parseInt(m.libelle)===+q);if(pr.length===1)ms=pr}
+  if(ms.length===1){g.value='';g.blur();location.hash='machine-'+ms[0].id;return}
+  g.value='';g.blur();if(ms.length>1){FM.q=q;FM.hs=false;if(route==='machines')go();else location.hash='machines';return}
+  FI.q=q;FI.etat='toutes';FI.lim=200;if(route==='interventions')go();else location.hash='interventions'}
+$('#gq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();gSearch(e.target.value)}else if(e.key==='Escape')e.target.blur()});
+
+/* ---------- démarrage ---------- */
+/* ---------- version autonome : connexion, fichiers, réseau ---------- */
+const WDL={save:async({filename,data})=>{const b=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
+function webLogin(){const G=window.GMAO,L=$('#login'),er=$('#l_err'),bt=$('#l_go');
+  const msg=(t,ok)=>{er.textContent=t||'';er.hidden=!t;er.classList.toggle('ok',!!ok)};
+  G.onError(e=>fail(e));
+  document.addEventListener('keydown',e=>{if(!L.hidden&&!/^(INPUT|BUTTON)$/.test(e.target.tagName))e.stopImmediatePropagation()},true);
+  $('#lform').addEventListener('submit',async e=>{e.preventDefault();msg('');bt.disabled=true;bt.textContent='Connexion…';const r=await G.auth.signIn($('#l_m').value,$('#l_p').value);bt.disabled=false;bt.textContent='Se connecter';if(r){msg(r);$('#l_p').select()}});
+  $('#l_fg').addEventListener('click',async()=>{const m=$('#l_m').value.trim();if(!m){msg("Tapez d'abord votre adresse e-mail, puis touchez « Mot de passe oublié ? ».");$('#l_m').focus();return}const r=await G.auth.reset(m);msg(r||`Si ce compte existe, un e-mail pour choisir un nouveau mot de passe vient d'être envoyé à ${m}.`,!r)});
+  return new Promise(res=>{let first=true;G.auth.onChange(u=>{if(u){L.hidden=true;if(first){first=false;res(G.db)}}else if(!first)location.reload();else{L.hidden=false;setTimeout(()=>$('#l_m').focus(),50)}})})}
+function net(){$('#offl').hidden=navigator.onLine}
+addEventListener('online',()=>{net();toast('Réseau revenu : les modifications sont envoyées.')});
+addEventListener('offline',()=>{net();toast('Pas de réseau : vous pouvez continuer, tout sera envoyé au retour du réseau.',5000)});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+async function init(){
+  go();meChip();net();
+  if(window.GMAO){db=await webLogin();dl=WDL}
+  const timer=setTimeout(()=>{if(!S.loaded)banner('Les données mettent du temps à arriver : vérifiez la connexion. La page se mettra à jour toute seule.')},10000);
+  if(!db){clearTimeout(timer);S.loaded=true;banner("Impossible de charger la GMAO : vérifiez la connexion internet, puis rechargez la page.");refresh();return}
+  const need=new Set(['m','i','p','g','cfg']);
+  const got=k=>{need.delete(k);if(!need.size&&!S.loaded){S.loaded=true;clearTimeout(timer);banner('')}refresh()};
+  const err=e=>{clearTimeout(timer);S.loaded=true;banner(e&&e.code==='permission-denied'?"Ce compte n'a pas accès à la GMAO : demandez à l'administrateur de l'ajouter à la liste des personnes autorisées.":'La base de données ne répond plus : les dernières modifications ne sont peut-être pas visibles.');refresh()};
+  const sub=(col,k)=>db.collection(col).onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;const o={};s.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id}});S[k]=o;got(k)},err);
+  sub('machines','m');sub('interventions','i');sub('plans','p');sub('gammes','g');
+  db.doc('config/listes').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;S.cfgRaw=s.exists?{...s.data()}:null;S.cfg=s.exists?{...DEF,...s.data()}:{...DEF};got('cfg')},err);
+  db.doc('config/sauvegarde').onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists)return;S.bk=s.exists?{...s.data()}:null;S.bkOk=true;refresh()},()=>{});
+}
+init();
+}
+</script>
+</body>
+</html>
